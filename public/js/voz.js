@@ -21,6 +21,7 @@
   function abrir(opc = {}) {
     if (hoja) hoja.cerrar();
     hoja = window.axSheet('', { onClose: () => { parar(); hoja = null; } });
+    datos = null; // se recargan para tener la hora actual
     cargarDatos().then(() => (opc.texto ? procesar(opc.texto) : escuchar(opc.sugerencia)));
   }
   window.axVoz = abrir;
@@ -85,7 +86,7 @@
   let R = null;
   function procesar(texto) {
     if (!hoja) return;
-    R = window.Interprete.interpretar(texto, { hoy: datos.hoy, metas: datos.metas });
+    R = window.Interprete.interpretar(texto, { hoy: datos.hoy, ahora: datos.ahora, metas: datos.metas });
     if (!R.tipo) R.tipo = 'gasto', R.noEntendi = true;
     if ((R.tipo === 'gasto' || R.tipo === 'ingreso') && !R.categoria) R.categoria = R.tipo === 'gasto' ? 'Otros' : 'Otros ingresos';
     confirmar();

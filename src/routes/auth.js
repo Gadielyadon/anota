@@ -10,6 +10,8 @@ const limRegistro = limitar(8, 60, 'registro', 'Demasiados intentos. Probá de n
 const limRecuperar = limitar(5, 60, 'recuperar', 'Demasiados pedidos. Probá de nuevo más tarde.', { enviado: false });
 const tokenValido = (t) => db.prepare("SELECT * FROM password_resets WHERE token_hash = ? AND usado = 0 AND expires_at > datetime('now')").get(hash(String(t)));
 
+// Marca que en este dispositivo ya hay una cuenta: la próxima vez se muestra el inicio de sesión y no la presentación.
+const recordarCuenta = (res) => res.cookie('ax_cuenta', '1', { maxAge: 1000 * 60 * 60 * 24 * 365 * 2, httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
 router.get('/login', (req, res) => res.render('login', { email: '', info: req.query.ok ? 'Contraseña actualizada. Ya podés ingresar.' : null }));
 router.post('/login', limLogin, (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -17,6 +19,7 @@ router.post('/login', limLogin, (req, res) => {
   if (!u || !bcrypt.compareSync(String(req.body.password || ''), u.password_hash))
     return res.status(401).render('login', { email, error: 'El email o la contraseña no coinciden.' });
   if (u.suspendido) return res.status(403).render('login', { email, error: 'Tu cuenta está suspendida. Contactá al administrador.' });
+  recordarCuenta(res);
   req.session.regenerate(() => { req.session.userId = u.id; res.redirect('/'); });
 });
 
@@ -38,6 +41,7 @@ router.post('/registro', limRegistro, (req, res) => {
     db.prepare('INSERT INTO notification_settings (user_id) VALUES (?)').run(lastInsertRowid);
     return lastInsertRowid;
   })();
+  recordarCuenta(res);
   req.session.regenerate(() => { req.session.userId = id; req.session.bienvenida = true; res.redirect('/'); });
 });
 

@@ -9,7 +9,12 @@ const { fecha, hoy } = require('../lib/util');
 const { ahoraLocal } = require('../lib/tiempo');
 
 // Visitantes sin sesión: página de presentación.
-router.get('/', (req, res, next) => (res.locals.user ? next() : res.render('landing', { titulo: 'Gastos y agenda por voz', precio: require('../services/plan').PRECIO, dias: require('../services/plan').DIAS_PRUEBA })));
+router.get('/', (req, res, next) => {
+  if (res.locals.user) return next();
+  // Ya tiene cuenta en este dispositivo, o abrió la app instalada: va directo a ingresar.
+  if (req.query.ver !== '1' && (/(^|;\s*)ax_cuenta=1/.test(req.get('cookie') || '') || req.query.app === '1')) return res.redirect('/login');
+  next();
+}, (req, res, next) => (res.locals.user ? next() : res.render('landing', { titulo: 'Gastos y agenda por voz', precio: require('../services/plan').PRECIO, dias: require('../services/plan').DIAS_PRUEBA })));
 router.use((req, res, next) => (res.locals.user ? next() : res.redirect('/login')));
 
 router.get('/', (req, res) => {

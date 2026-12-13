@@ -254,9 +254,25 @@
       quitar(T, new RegExp(`\\btodos\\s+los\\s+(${DIAS.join('|')})\\b`), (m) => { r.repetir = 'semanal'; T._diaRep = DIAS.indexOf(m[1]); });
       quitar(T, /\b(?:todos\s+los\s+meses|cada\s+mes|mensualmente)\b/, () => { r.repetir = 'mensual'; });
     }
-    r.hora = r.tipo === 'recordatorio' || r.tipo === null ? extraerHora(T) : null;
+    // Tiempo relativo: "en 5 minutos", "dentro de 2 horas", "en media hora", "en un rato".
+    let relativo = null;
+    if (op.ahora && (r.tipo === 'recordatorio' || r.tipo === null)) {
+      quitar(T, /\b(?:en|dentro\s+de)\s+(\d+|un|una|uno|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media|medio)\s+(minutos?|min|horas?|hs)\b/, (m) => {
+        if (relativo != null) return false;
+        const v = /^medi/.test(m[1]) ? 0.5 : palabraNum(m[1]);
+        relativo = Math.round(v * (/^h/.test(m[2]) ? 60 : 1));
+      });
+      if (relativo == null) quitar(T, /\ben\s+un\s+rato\b/, () => { relativo = 30; });
+      if (relativo != null) {
+        const t = new Date(Date.parse(op.ahora + ':00Z') + relativo * 60000).toISOString();
+        r.fecha = t.slice(0, 10); r.hora = t.slice(11, 16); r.relativo = relativo;
+        if (r.tipo === null) r.tipo = 'recordatorio';
+      }
+    }
+    if (relativo == null) r.hora = r.tipo === 'recordatorio' || r.tipo === null ? extraerHora(T) : null;
     const fd = extraerFecha(T, hoy, futuro);
-    r.fecha = fd.fecha; r.dia = fd.dia;
+    if (relativo == null) r.fecha = fd.fecha;
+    r.dia = fd.dia;
     if (T._diaRep != null && !r.fecha) { const d = (T._diaRep - diaSem(hoy) + 7) % 7; r.fecha = sumarDias(hoy, d); }
     if (r.tipo === null && (r.hora || r.fecha)) r.tipo = 'recordatorio';
 
@@ -288,7 +304,7 @@
       r.titulo = cap(sobrante(T, ['recordatorio', 'nuevo'])).replace(/^(De|Que|El|La)\s+/, '');
       if (!r.titulo) r.titulo = 'Recordatorio';
       if (!r.fecha) r.fecha = r.hora ? hoy : null;
-      if (!r.avisos.length) r.avisos = r.hora ? [60] : [0];
+      if (!r.avisos.length) r.avisos = r.relativo != null && r.relativo <= 60 ? [0] : r.hora ? [60] : [0];
     } else if (r.tipo === 'prestamo') {
       const resto = sobrante(T, ['cuotas', 'cuota']);
       r.titulo = 'Préstamo' + (resto ? ' ' + resto.replace(/^(?:un\s+)?pr[eé]stamo\s*/i, '') : '');
