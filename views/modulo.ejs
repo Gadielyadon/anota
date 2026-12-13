@@ -1,0 +1,8 @@
+<%- include('partials/head', { titulo }) %>
+<h1 class="saludo"><%= titulo %></h1>
+<section class="tarjeta vacio <%= clave === 'gastos' ? 'g' : 'c' %>">
+  <span class="tile"><%- icon(clave) %></span>
+  <h2><%= vacio %></h2>
+  <p><%= proximo %></p>
+</section>
+<%- include('partials/foot') %>

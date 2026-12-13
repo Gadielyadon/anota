@@ -1,0 +1,18 @@
+<%- include('partials/head', { titulo: 'Ingresar' }) %>
+<div class="bg-deco"></div>
+<section class="acceso">
+  <div class="logo"><%- logo() %><h1><%= appName %></h1><p>Tus gastos y tu agenda, con solo hablar.</p><span class="marca-by">by Axsoft</span></div>
+  <div class="feats"><span><%- icon('mic') %>Cargá con la voz</span><span><%- icon('campana') %>Recordatorios</span><span><%- icon('gastos') %>Gastos y préstamos</span></div>
+  <form method="post" action="/login" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (locals.info) { %><p class="alert ok" role="status"><%= info %></p><% } %>
+    <% if (error) { %><p class="alert err" role="alert"><%= error %></p><% } %>
+    <label class="field">Email<input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
+    <label class="field">Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn">Ingresar</button>
+    <p class="pie"><a href="/recuperar">¿Olvidaste tu contraseña?</a></p>
+    <p class="pie">¿Primera vez? <a href="/registro"><b>Crear mi cuenta gratis</b></a></p>
+  </form>
+  <div style="width:100%;max-width:420px"><%- include('partials/instalar', { cerrable: false }) %></div>
+</section>
+<%- include('partials/foot') %>

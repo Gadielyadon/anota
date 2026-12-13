@@ -1,0 +1,21 @@
+</main>
+<% if (user) { %>
+<section id="ayuda-panel" class="ayuda-panel" role="dialog" aria-label="Guía de ayuda" hidden>
+  <header><span class="av b"><%- icon('ayuda') %></span><b>¿En qué te ayudo?</b><button type="button" class="icon-btn" id="ayuda-cerrar" aria-label="Cerrar la ayuda"><%- icon('cerrar') %></button></header>
+  <div class="ayuda-log" role="log" aria-live="polite"></div>
+  <div class="ayuda-pie"><a class="chip" href="/guia"><%- icon('libro') %>Ver la guía completa</a><button type="button" class="chip" data-voz><%- icon('mic') %>Probar la voz</button></div>
+  <form class="ayuda-form"><input name="q" maxlength="200" placeholder="Escribí tu pregunta" autocomplete="off" aria-label="Tu pregunta"><button class="btn" aria-label="Enviar pregunta"><%- icon('enviar') %></button></form>
+</section>
+<% } %>
+<div class="toast" id="toast" role="status" aria-live="polite"><%- icon('check') %><span></span></div>
+<script src="/js/iconos.js?v=3" defer></script>
+<script src="/js/app.js?v=3" defer></script>
+<% if (user) { %><script src="/js/interprete.js?v=2" defer></script>
+<script src="/js/voz.js?v=3" defer></script>
+<script src="/js/ayuda.js?v=3" defer></script><% } %>
+<script src="/js/push.js?v=3" defer></script>
+<script src="/js/charts.js" defer></script>
+<script src="/js/instalar.js" defer></script>
+<script src="/js/monto.js" defer></script>
+</body>
+</html>

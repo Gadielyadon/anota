@@ -1,0 +1,30 @@
+<%- include('partials/head', { titulo: 'Cargar a mano', volver: '/' }) %>
+<div style="max-width:620px;margin:0 auto">
+<% if (ok) { %><div data-toast="¡Listo, se guardó! Podés cargar otro." hidden></div><% } %>
+<button type="button" class="voz-cta" data-voz style="margin-bottom:14px"><span class="orb"><%- icon('mic') %></span><span><b>¿Más rápido? Decilo con la voz</b><small>Tocá acá y decí «Gasté 8 mil en la farmacia»</small></span></button>
+<form id="nuevo" method="post" action="/gastos/movimientos" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="volver" value="nuevo">
+  <input class="rt" type="radio" name="tipo" id="t-gasto" value="gasto" <%= tipo === 'gasto' ? 'checked' : '' %>><input class="rt" type="radio" name="tipo" id="t-ingreso" value="ingreso" <%= tipo === 'ingreso' ? 'checked' : '' %>><input class="rt" type="radio" name="tipo" id="t-ahorro" value="ahorro" <%= tipo === 'ahorro' ? 'checked' : '' %>>
+  <div class="seg-ctl"><label for="t-gasto"><%- icon('abajo') %>Gasto</label><label for="t-ingreso"><%- icon('arriba') %>Ingreso</label><label for="t-ahorro"><%- icon('chancho') %>Ahorro</label></div>
+  <label class="monto-in"><span>$</span><input name="monto" inputmode="decimal" placeholder="0" autocomplete="off" required autofocus aria-label="Monto"></label>
+  <div class="grupo g-gasto"><p class="field" style="margin-bottom:8px">¿En qué?</p><div class="tiles">
+    <% CG.forEach(c => { %><label class="tile"><input type="radio" name="categoria" value="<%= c[0] %>"><span><i class="<%= c[2] %>"><%- icon(c[1]) %></i><%= c[0] %></span></label><% }) %>
+  </div></div>
+  <div class="grupo g-ingreso"><p class="field" style="margin-bottom:8px">¿De dónde viene?</p><div class="tiles">
+    <% CI.forEach(c => { %><label class="tile"><input type="radio" name="categoria" value="<%= c[0] %>"><span><i class="<%= c[2] %>"><%- icon(c[1]) %></i><%= c[0] %></span></label><% }) %>
+  </div></div>
+  <div class="grupo g-ahorro"><p class="field" style="margin-bottom:8px">¿Para qué meta?</p><div class="tiles">
+    <label class="tile"><input type="radio" name="meta" value="" checked><span><i class="tn2"><%- icon('chancho') %></i>Ahorro libre</span></label>
+    <% metasForm.forEach(mt => { %><label class="tile"><input type="radio" name="meta" value="<%= mt.id %>"><span><i class="tn2"><%- icon(metaIco(mt.emoji)) %></i><%= mt.nombre %></span></label><% }) %>
+  </div><a class="small" href="/gastos/metas" style="display:inline-block;margin-top:10px;font-weight:700">+ Crear una meta nueva</a></div>
+  <details class="mas"><summary>＋ Detalle, otra categoría y fecha</summary>
+    <div class="form">
+    <label class="field">Detalle <small>Opcional</small><input name="descripcion" maxlength="120" placeholder="Ej: compras de la semana"></label>
+    <label class="field">Otra categoría <small>Si no está en la lista</small><input name="otra" maxlength="40"></label>
+    <label class="field">Fecha<input type="date" name="fecha" value="<%= hoy %>"></label>
+    </div>
+  </details>
+  <button class="btn block">Guardar</button>
+</form>
+</div>
+<%- include('partials/foot') %>

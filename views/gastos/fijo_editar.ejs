@@ -1,0 +1,11 @@
+<%- include('../partials/head', { titulo: 'Editar gasto fijo', volver: '/gastos/pagos' }) %>
+<div style="max-width:560px">
+<form method="post" action="/gastos/fijos/<%= f.id %>" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="field">Nombre<input name="nombre" value="<%= f.nombre %>" required></label>
+  <div class="row2"><label class="field">Monto<input name="monto" inputmode="decimal" value="<%= valor %>" required></label>
+  <label class="field">Vence el día<input name="dia" type="number" min="1" max="31" value="<%= f.dia_mes %>" required></label></div>
+  <button class="btn">Guardar cambios</button>
+</form>
+</div>
+<%- include('../partials/foot') %>

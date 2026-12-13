@@ -1,0 +1,27 @@
+<%- include('../partials/head') %>
+<h1 class="saludo">Costos fijos</h1>
+<%- include('../partials/tabs-costos') %>
+<section class="hero hero-c">
+  <span class="mes">Cada mes</span>
+  <p class="et">Tus costos fijos suman</p>
+  <strong class="big"><%= money(total) %></strong>
+  <div class="chipsh"><span>Lo que pagás aunque no vendas: alquiler, servicios, sueldos, monotributo, publicidad</span></div>
+</section>
+<div class="grid2">
+  <section class="tarjeta">
+    <div class="cab-card"><h2>Tus costos fijos 🏢</h2></div>
+    <% if (!lista.length) { %><p class="vacio-txt">Todavía no cargaste costos fijos.</p><% } %>
+    <% lista.forEach(f => { %>
+      <div class="mov acc"><span class="em">🏢</span><div class="vt"><b><%= f.nombre %></b><small>por mes</small></div><strong><%= money(f.monto_mensual_cents) %></strong>
+        <div class="acciones-fila"><form method="post" action="/costos/fijos/<%= f.id %>/borrar"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="chico">Borrar</button></form></div></div>
+    <% }) %>
+  </section>
+  <form method="post" action="/costos/fijos" class="tarjeta form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Agregar costo fijo</h2>
+    <label>Nombre<input name="nombre" placeholder="Ej: Alquiler del local" required></label>
+    <label>Monto por mes<input name="monto" inputmode="decimal" required></label>
+    <button class="boton lav">Agregar</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

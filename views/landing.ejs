@@ -1,0 +1,111 @@
+<%- include('partials/head') %>
+<div class="bg-deco"></div>
+<div class="landing">
+<header class="l-nav">
+  <a class="l-marca" href="/"><%- logo() %><span><%= appName %><small class="marca-by">by Axsoft</small></span></a>
+  <nav><a class="btn ghost sm" href="/login">Ingresar</a><a class="btn sm" href="/registro">Probar gratis</a></nav>
+</header>
+
+<section class="l-hero">
+  <div class="l-hero-txt">
+    <span class="l-chip"><%- icon('mic') %>Se usa hablando, como un audio</span>
+    <h1>Tus gastos y tu agenda, <span class="grad">con solo hablar.</span></h1>
+    <p class="l-sub">Decí «Gasté 15 mil en el súper» o «El lunes a las 10 tengo turno con el médico» y Anotá lo guarda. Te avisa antes de cada compromiso y te ayuda a no pasarte de lo que querés gastar.</p>
+    <div class="l-cta"><a class="btn" href="/registro">Probar <%= dias %> días gratis <%- icon('flecha') %></a><a class="btn sec" href="#como">Ver cómo funciona</a></div>
+    <p class="l-nota"><span><%- icon('check', 'xs') %>Sin tarjeta para probar</span><span><%- icon('check', 'xs') %>Después <%= money(precio * 100) %>/mes</span><span><%- icon('check', 'xs') %>Cancelás cuando quieras</span></p>
+  </div>
+  <div class="l-telefonos" aria-hidden="true">
+    <div class="tel t2"><img src="/img/app-agenda.webp" alt="" loading="lazy" width="390" height="844"></div>
+    <div class="tel t1"><img src="/img/app-inicio.webp" alt="" width="390" height="844"></div>
+    <div class="burbuja-voz"><span class="orb"><%- icon('mic') %></span><span>«Gasté 15 mil en el súper»</span></div>
+  </div>
+</section>
+
+<section class="l-sec" id="como">
+  <p class="l-eyebrow">Cómo funciona</p>
+  <h2>Tres pasos. Diez segundos.</h2>
+  <div class="l-pasos">
+    <div class="l-paso"><span class="n">1</span><span class="vacio-ic"><%- icon('mic') %></span><h3>Hablá</h3><p>Tocá el micrófono y decí qué gastaste o qué tenés que hacer, de corrido.</p></div>
+    <div class="l-paso"><span class="n">2</span><span class="vacio-ic"><%- icon('ok') %></span><h3>Confirmá</h3><p>Te mostramos lo que entendimos. Si algo no está bien, lo corregís en un toque.</p></div>
+    <div class="l-paso"><span class="n">3</span><span class="vacio-ic"><%- icon('campana') %></span><h3>Olvidate</h3><p>Queda guardado y te avisamos a tiempo: un día antes, dos horas antes, cuando elijas.</p></div>
+  </div>
+</section>
+
+<section class="l-sec l-split">
+  <div class="tel solo"><img src="/img/app-voz.webp" alt="Pantalla de confirmación de lo que dijiste" loading="lazy" width="390" height="844"></div>
+  <div>
+    <p class="l-eyebrow">Entiende cómo hablamos</p>
+    <h2>Decilo como te sale</h2>
+    <p class="l-sub">Lucas, palos, «el lunes que viene», «a las 5 de la tarde», «en 12 cuotas»… Anotá entiende el español de todos los días.</p>
+    <div class="frases">
+      <div class="frase"><%- icon('mic') %>«Cobré el sueldo, 850 mil»</div>
+      <div class="frase"><%- icon('mic') %>«Recordame mañana a las 9 llamar a mamá»</div>
+      <div class="frase"><%- icon('mic') %>«Compré una heladera de 900 mil en 6 cuotas»</div>
+      <div class="frase"><%- icon('mic') %>«Quiero gastar como máximo 100 mil en delivery»</div>
+    </div>
+  </div>
+</section>
+
+<section class="l-sec">
+  <p class="l-eyebrow">Todo en un lugar</p>
+  <h2>Lo que necesitás para tener tu plata y tus días en orden</h2>
+  <div class="l-feats">
+    <div class="l-feat"><span class="av tn1"><%- icon('mic') %></span><h3>Carga por voz</h3><p>Gastos, ingresos, ahorros y recordatorios sin escribir.</p></div>
+    <div class="l-feat"><span class="av tn5"><%- icon('campana') %></span><h3>Recordatorios</h3><p>Turnos, reuniones y vencimientos con aviso en el celular.</p></div>
+    <div class="l-feat"><span class="av tn3"><%- icon('torta') %></span><h3>Presupuestos</h3><p>Ponele un tope a cada categoría y te avisamos antes de pasarte.</p></div>
+    <div class="l-feat"><span class="av tn4"><%- icon('banco') %></span><h3>Préstamos y cuotas</h3><p>Cronograma de cuotas, gastos fijos y lo que vence este mes.</p></div>
+    <div class="l-feat"><span class="av tn2"><%- icon('meta') %></span><h3>Metas de ahorro</h3><p>Cuánto guardar por mes para llegar al auto, al viaje o a lo que quieras.</p></div>
+    <div class="l-feat"><span class="av tn6"><%- icon('celular') %></span><h3>Celular y compu</h3><p>Se instala como una app en Android y iPhone, y funciona en la computadora.</p></div>
+  </div>
+</section>
+
+<section class="l-sec" id="precio">
+  <p class="l-eyebrow">Precio</p>
+  <h2>Simple y sin sorpresas</h2>
+  <div class="l-precio card">
+    <span class="l-chip"><%- icon('chispa') %><%= dias %> días gratis</span>
+    <p class="monto-l"><%= money(precio * 100) %> <small>por mes</small></p>
+    <ul class="incluye">
+      <li><%- icon('check') %>Todas las funciones, sin límites</li>
+      <li><%- icon('check') %>Probás <%= dias %> días sin poner la tarjeta</li>
+      <li><%- icon('check') %>Pagás con Mercado Pago, se renueva solo</li>
+      <li><%- icon('check') %>Cancelás desde la app cuando quieras</li>
+    </ul>
+    <a class="btn block" href="/registro">Empezar mi prueba gratis</a>
+  </div>
+</section>
+
+<section class="l-sec l-faq">
+  <p class="l-eyebrow">Preguntas frecuentes</p>
+  <h2>Antes de empezar</h2>
+  <details><summary>¿Necesito tarjeta para la prueba?</summary><p>No. Te registrás con tu email y usás todo durante <%= dias %> días. Si te gusta, te suscribís desde la app con Mercado Pago.</p></details>
+  <details><summary>¿Cómo se paga y cómo cancelo?</summary><p>Con Mercado Pago (tarjeta o dinero en cuenta). Se cobra automáticamente cada mes y lo cancelás desde la sección «Tu plan», sin hablar con nadie. Lo que ya pagaste lo seguís usando hasta el final del mes.</p></details>
+  <details><summary>¿Y si no me entiende lo que digo?</summary><p>Nada se guarda sin que lo confirmes. Siempre ves lo que entendimos y podés corregirlo o escribirlo. Tip: hablá claro y de corrido, y decí qué, cuánto y cuándo.</p></details>
+  <details><summary>¿Funciona en iPhone?</summary><p>Sí. Abrí la página en Safari y agregala a la pantalla de inicio para que funcione como app y te lleguen los avisos.</p></details>
+  <details><summary>¿Qué pasa con mis datos?</summary><p>Son tuyos y privados. Podés descargar todo lo que cargaste o borrar tu cuenta cuando quieras desde Ajustes.</p></details>
+  <details><summary>¿Qué pasa si no pago cuando termina la prueba?</summary><p>La app se pausa, pero tus datos quedan guardados. Cuando te suscribas, aparecen tal como los dejaste.</p></details>
+</section>
+
+<section class="l-final">
+  <%- logo() %>
+  <h2>Empezá hoy a anotar sin escribir</h2>
+  <a class="btn" href="/registro">Probar <%= dias %> días gratis <%- icon('flecha') %></a>
+</section>
+<section class="l-contacto">
+  <div class="l-cont-card">
+    <span class="av tn2"><%- icon('mensaje') %></span>
+    <div><h3>¿Tenés alguna duda?</h3><p>Escribinos por WhatsApp y te respondemos personalmente.</p></div>
+    <a class="btn wa" href="https://wa.me/5493834755724?text=Hola!%20Tengo%20una%20consulta%20sobre%20Anot%C3%A1" target="_blank" rel="noopener"><%- icon('mensaje') %>Escribinos por WhatsApp</a>
+  </div>
+  <div class="l-cont-card">
+    <span class="av tn1"><%- icon('maletin') %></span>
+    <div><h3>¿Querés una app para tu negocio?</h3><p>En Axsoft hacemos sistemas a medida, páginas web y automatizaciones. Contanos tu idea.</p></div>
+    <div class="btn-row"><a class="btn sec" href="https://wa.me/5493834755724?text=Hola!%20Quiero%20consultar%20por%20una%20aplicaci%C3%B3n%20para%20mi%20negocio" target="_blank" rel="noopener"><%- icon('mensaje') %>Hablemos</a><a class="btn ghost" href="https://www.axsfot.com.ar/" target="_blank" rel="noopener"><%- icon('brujula') %>Conocé Axsoft</a></div>
+  </div>
+</section>
+<footer class="l-pie">
+  <div class="l-pie-marca"><%- logo() %><span><b><%= appName %></b><br>Una app de <a href="https://www.axsfot.com.ar/" target="_blank" rel="noopener">Axsoft</a> · Catamarca, Argentina</span></div>
+  <nav><a href="https://wa.me/5493834755724?text=Hola!%20Tengo%20una%20consulta%20sobre%20Anot%C3%A1" target="_blank" rel="noopener">WhatsApp 383 475-5724</a><a href="https://www.axsfot.com.ar/" target="_blank" rel="noopener">axsfot.com.ar</a><a href="/login">Ingresar</a></nav>
+</footer>
+</div>
+<%- include('partials/foot') %>

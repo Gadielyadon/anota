@@ -1,0 +1,6 @@
+<div class="instalar card" data-instalar-caja <%= cerrable ? 'data-cerrable' : '' %> hidden>
+  <div class="card-h" style="margin:0"><h2 class="h-ic"><%- icon('celular') %>Instalá la app</h2><% if (cerrable) { %><button type="button" class="mini-btn" data-instalar-cerrar>Ahora no</button><% } %></div>
+  <p class="muted small">Queda con su ícono en el celular y los avisos llegan mejor.</p>
+  <button type="button" class="btn block" data-instalar hidden>Instalar en este dispositivo</button>
+  <details class="ios" data-instalar-ios hidden open><summary><b>En iPhone (Safari)</b></summary><ol><li>Tocá el botón Compartir.</li><li>Elegí «Agregar a pantalla de inicio».</li><li>Tocá «Agregar».</li></ol></details>
+</div>

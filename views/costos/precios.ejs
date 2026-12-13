@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1 class="saludo">Impuestos y margen</h1>
+<%- include('../partials/tabs-costos') %>
+<form method="post" action="/costos/precios" class="tarjeta form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% if (error) { %><p class="aviso" role="alert"><%= error %></p><% } %>
+  <label>Margen de ganancia general (%)<input name="margen" inputmode="decimal" value="<%= aj.margen_pct %>"></label>
+  <label>IVA (%): poné 0 si sos monotributista<input name="iva" inputmode="decimal" value="<%= aj.iva_pct %>"></label>
+  <label>Ingresos Brutos (%)<input name="iibb" inputmode="decimal" value="<%= aj.iibb_pct %>"></label>
+  <label>Comisión de cobro o plataforma (%)<input name="comision" inputmode="decimal" value="<%= aj.comision_pct %>"></label>
+  <button class="boton lav">Guardar</button>
+</form>
+<%- include('../partials/foot') %>

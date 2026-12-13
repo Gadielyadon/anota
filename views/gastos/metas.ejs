@@ -1,0 +1,25 @@
+<%- include('../partials/head', { titulo: 'Metas de ahorro' }) %>
+<%- include('../partials/tabs') %>
+<div class="grid2">
+<section class="card">
+  <div class="card-h"><h2>Tus metas</h2></div>
+  <% if (!metas.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('meta') %></span><p>Todavía no tenés metas. Creá la primera con el formulario.</p></div><% } %>
+  <% metas.forEach(mt => { %>
+    <div class="meta"><div class="meta-h"><%- metaIcon(mt.emoji) %><div><b><%= mt.nombre %></b><small>Llevás <%= money(mt.ahorrado) %> de <%= money(mt.meta_cents) %></small></div><b><%= mt.pct %>%</b></div>
+      <div class="prog o"><i style="width:<%= Math.max(mt.pct, 2) %>%"></i></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><small class="muted"><%= mt.falta === 0 ? '¡Meta cumplida!' : (mt.porMes ? 'Para ' + mt.hasta + ' · guardá ' + money(mt.porMes) + ' por mes' : 'Te faltan ' + money(mt.falta)) %></small>
+      <form method="post" action="/gastos/metas/<%= mt.id %>/borrar" data-confirmar="¿Eliminar esta meta?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Eliminar meta"><%- icon('basura') %></button></form></div></div>
+  <% }) %>
+  <p class="muted small" style="margin-top:12px">Para sumar plata a una meta decí, por ejemplo, «Ahorré 20 mil para el viaje», o cargalo a mano como <a href="/nuevo?tipo=ahorro">Ahorro</a>. Ahorro libre acumulado: <b><%= money(libre) %></b>.</p>
+</section>
+<form method="post" action="/gastos/metas" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Nueva meta</h2>
+  <label class="field">¿Qué querés lograr?<input name="nombre" maxlength="60" placeholder="Ej: Auto, viaje, fondo de emergencia" required></label>
+  <div class="row2"><label class="field">¿Cuánto necesitás?<input name="meta" inputmode="decimal" placeholder="3.000.000" required></label>
+  <label class="field">¿Para cuándo?<input type="month" name="fecha"></label></div>
+  <fieldset><legend>Elegí un ícono</legend><div class="tiles ic"><% iconosMeta.forEach(([e, t], i) => { %><label class="tile"><input type="radio" name="emoji" value="<%= e %>" <%= i === 0 ? 'checked' : '' %> aria-label="<%= t %>"><span><%- icon(e) %></span></label><% }) %></div></fieldset>
+  <button class="btn">Crear meta</button>
+</form>
+</div>
+<%- include('../partials/foot') %>

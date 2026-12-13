@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="Secciones de gastos">
+  <a href="/gastos" class="<%= seccion === 'movimientos' ? 'on' : '' %>"><%- icon('lista') %>Movimientos</a>
+  <a href="/gastos/pagos" class="<%= seccion === 'pagos' ? 'on' : '' %>"><%- icon('calendario') %>Pagos</a>
+  <a href="/gastos/presupuestos" class="<%= seccion === 'presupuestos' ? 'on' : '' %>"><%- icon('torta') %>Presupuestos</a>
+  <a href="/gastos/prestamos" class="<%= seccion === 'prestamos' ? 'on' : '' %>"><%- icon('banco') %>Préstamos</a>
+  <a href="/gastos/metas" class="<%= seccion === 'metas' ? 'on' : '' %>"><%- icon('meta') %>Metas</a>
+  <a href="/gastos/graficos" class="<%= seccion === 'graficos' ? 'on' : '' %>"><%- icon('grafico') %>Gráficos</a>
+</nav>

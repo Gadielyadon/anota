@@ -1,0 +1,14 @@
+<%- include('../partials/head', { titulo: 'Editar movimiento', volver: '/gastos?mes=' + m.fecha.slice(0, 7) }) %>
+<div style="max-width:560px">
+<form method="post" action="/gastos/movimientos/<%= m.id %>" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="seg-ctl" role="radiogroup"><label><input class="rt" type="radio" name="tipo" value="gasto" <%= m.tipo === 'gasto' ? 'checked' : '' %>><%- icon('abajo') %>Gasto</label><label><input class="rt" type="radio" name="tipo" value="ingreso" <%= m.tipo === 'ingreso' ? 'checked' : '' %>><%- icon('arriba') %>Ingreso</label></div>
+  <label class="field">Monto<input name="monto" inputmode="decimal" value="<%= valor %>" required></label>
+  <label class="field">Categoría <small>Solo para gastos</small><input name="categoria" list="cats" maxlength="40" value="<%= m.categoria || '' %>" autocomplete="off"></label>
+  <label class="field">Detalle<input name="descripcion" maxlength="120" value="<%= m.descripcion || '' %>"></label>
+  <label class="field">Fecha<input type="date" name="fecha" value="<%= m.fecha %>" required></label>
+  <datalist id="cats"><% sug.forEach(c => { %><option value="<%= c %>"><% }) %></datalist>
+  <button class="btn">Guardar cambios</button>
+</form>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/head', { titulo: 'Presupuestos' }) %>
+<%- include('../partials/tabs') %>
+<% const clase = { ok: 'o', cerca: 'w', pasado: 'r' }; %>
+<% if (lista.length) { const pctT = total ? Math.round(gastadoTotal * 100 / total) : 0; %>
+<section class="hero" style="margin-bottom:14px">
+  <div class="hrow"><span class="pill"><%- icon('torta') %>Presupuesto de <%= mesTxt %></span></div>
+  <p class="et">Gastaste</p>
+  <strong class="big"><%= money(gastadoTotal) %></strong>
+  <p class="et small">de <%= money(total) %> que te propusiste en estas categorías</p>
+  <div class="barra-h"><i style="width:<%= Math.min(100, Math.max(pctT, 2)) %>%;<%= pctT >= 100 ? 'background:#FF8FA6' : '' %>"></i></div>
+</section>
+<% } %>
+<div class="grid2">
+<section class="card">
+  <div class="card-h"><h2>Tus topes del mes</h2></div>
+  <% if (!lista.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('torta') %></span><b>Ponele un límite a tus gastos</b><p>Elegí una categoría y cuánto querés gastar como máximo por mes. Te avisamos cuando llegues al 80% y si te pasás.</p></div><% } %>
+  <% lista.forEach(p => { %>
+    <div class="pres">
+      <div class="pres-h"><%- catIcon(p.cat) %><div class="t"><b><%= p.cat %></b><small><%= money(p.gastado) %> de <%= money(p.tope) %></small></div><span class="badge <%= clase[p.nivel] %>"><%= p.pct %>%</span></div>
+      <div class="prog pres-bar <%= p.nivel %>"><i style="width:<%= Math.min(100, Math.max(p.pct, 2)) %>%"></i></div>
+      <div class="pres-pie">
+        <small class="<%= p.nivel === 'pasado' ? 'gas' : 'muted' %>"><%= p.queda >= 0 ? 'Te quedan ' + money(p.queda) + (p.porDia ? ' · unos ' + money(p.porDia) + ' por día' : '') : 'Te pasaste ' + money(-p.queda) %></small>
+        <span class="acts"><a class="mini-btn" href="/gastos/presupuestos?editar=<%= encodeURIComponent(p.cat) %>#form" aria-label="Cambiar tope"><%- icon('editar') %></a>
+        <form method="post" action="/gastos/presupuestos/borrar" data-confirmar="¿Quitar el presupuesto de <%= p.cat %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="categoria" value="<%= p.cat %>"><button class="mini-btn del" aria-label="Quitar"><%- icon('basura') %></button></form></span>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<div class="stack">
+<form id="form" method="post" action="/gastos/presupuestos" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2><%= editar ? 'Cambiar tope' : 'Nuevo presupuesto' %></h2>
+  <label class="field">Categoría<select name="categoria" required>
+    <% (editar ? GASTO : libres).forEach(c => { %><option value="<%= c[0] %>" <%= c[0] === editar ? 'selected' : '' %>><%= c[0] %></option><% }) %>
+  </select></label>
+  <label class="field">¿Cuánto querés gastar como máximo por mes?<input name="monto" inputmode="decimal" placeholder="100.000" required value="<%= editar && lista.find(p => p.cat === editar) ? (lista.find(p => p.cat === editar).tope / 100).toLocaleString('es-AR') : '' %>"></label>
+  <button class="btn"><%- icon('check') %>Guardar presupuesto</button>
+</form>
+<button type="button" class="voz-cta" data-voz-probar="Quiero gastar como máximo 100 mil en delivery por mes"><span class="orb"><%- icon('mic') %></span><span><b>También lo podés decir</b><small>«Quiero gastar como máximo 100 mil en delivery por mes»</small></span></button>
+</div>
+</div>
+<%- include('../partials/foot') %>

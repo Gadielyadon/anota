@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F4FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0B14" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anotá">
+<meta name="application-name" content="Anotá">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title><%= typeof titulo !== 'undefined' ? titulo + ' | ' : '' %><%= appName %></title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/app.css?v=3">
+</head>
+<% const _en = (p) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/')); %>
+<body class="<%= user ? 'con-menu' : 'visitante' %>" data-csrf="<%= csrf %>">
+<% if (user) { %>
+<aside class="side" aria-label="Menú principal">
+  <a class="brand" href="/"><%- logo() %><span><%= appName %><br><span class="marca-by">by Axsoft</span></span></a>
+  <button type="button" class="hablar" data-voz><span class="orb"><%- icon('mic') %></span><span>Hablale a la app<small>Cargá gastos y recordatorios con la voz</small></span></button>
+  <a class="nv <%= _en('/') ? 'on' : '' %>" href="/"><%- icon('home') %>Inicio</a>
+  <a class="nv <%= _en('/gastos') || _en('/nuevo') ? 'on' : '' %>" href="/gastos"><%- icon('gastos') %>Gastos</a>
+  <a class="nv <%= _en('/agenda') ? 'on' : '' %>" href="/agenda"><%- icon('agenda') %>Agenda</a>
+  <a class="nv <%= _en('/guia') ? 'on' : '' %>" href="/guia"><%- icon('libro') %>Guía de uso</a>
+  <a class="nv <%= _en('/config') ? 'on' : '' %>" href="/config"><%- icon('config') %>Ajustes</a>
+  <% if (esAdmin) { %><a class="nv <%= _en('/admin') ? 'on' : '' %>" href="/admin"><%- icon('admin') %>Admin</a><% } %>
+  <span class="sep"></span>
+  <div class="yo"><span class="av"><%= user.nombre.trim().charAt(0).toUpperCase() %></span><div><b><%= user.nombre.split(' ')[0] %></b><small><%= user.email %></small></div></div>
+</aside>
+<nav class="nav" aria-label="Menú">
+  <a href="/" class="<%= _en('/') ? 'on' : '' %>"><%- icon('home') %><span>Inicio</span></a>
+  <a href="/gastos" class="<%= _en('/gastos') || _en('/nuevo') ? 'on' : '' %>"><%- icon('gastos') %><span>Gastos</span></a>
+  <button type="button" class="mic-fab" data-voz aria-label="Hablar para cargar algo"><span class="orb"><%- icon('mic') %></span><span>Hablar</span></button>
+  <a href="/agenda" class="<%= _en('/agenda') ? 'on' : '' %>"><%- icon('agenda') %><span>Agenda</span></a>
+  <a href="/config" class="<%= _en('/config') || _en('/guia') || _en('/admin') ? 'on' : '' %>"><%- icon('menu') %><span>Más</span></a>
+</nav>
+<% } %>
+<main class="contenido">
+<% if (user) { %>
+<header class="topbar">
+  <% if (typeof volver !== 'undefined' && volver) { %><a class="icon-btn" href="<%= volver %>" aria-label="Volver"><%- icon('izq') %></a><% } %>
+  <div class="brand-m"><% if (path === '/') { %><%- logo() %><% } %><h1><%= path === '/' ? appName : (typeof titulo !== 'undefined' ? titulo : appName) %></h1></div>
+  <button type="button" class="icon-btn ayuda" id="ayuda-btn" aria-label="Abrir la ayuda" aria-expanded="false" aria-controls="ayuda-panel"><%- icon('ayuda') %><span>Ayuda</span></button>
+</header>
+<% } %>
+<% if (locals.flash) { %><div class="alert <%= flash.tipo %> flash" role="status"><%- icon(flash.tipo === 'ok' ? 'ok' : 'campana') %><span><b><%= flash.titulo %></b><br><%= flash.texto %></span></div><% } %>
+<% if (user && locals.plan && plan.cobrosActivos && plan.enPrueba && !path.startsWith('/suscripcion') && (path === '/' || plan.diasRestantes <= 2)) { %>
+<a class="prueba-banner <%= plan.diasRestantes <= 2 ? 'urgente' : '' %>" href="/suscripcion"><%- icon('chispa') %><span><b><%= plan.diasRestantes === 1 ? 'Último día de prueba gratis' : 'Te quedan ' + plan.diasRestantes + ' días de prueba gratis' %></b><small><%= plan.pendiente ? 'Terminá tu suscripción en Mercado Pago' : 'Después, ' + money(plan.precio * 100) + ' por mes. Cancelás cuando quieras.' %></small></span><%- icon('der') %></a>
+<% } %>

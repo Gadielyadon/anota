@@ -1,0 +1,28 @@
+<%- include('../partials/head', { titulo: 'Gastos' }) %>
+<%- include('../partials/tabs') %>
+<div class="mesnav"><a class="icon-btn" href="/gastos?mes=<%= prev %>" aria-label="Mes anterior"><%- icon('izq') %></a><b><%= mesTxt %></b><% if (next) { %><a class="icon-btn" href="/gastos?mes=<%= next %>" aria-label="Mes siguiente"><%- icon('der') %></a><% } else { %><span class="icon-btn" style="opacity:.35"><%- icon('der') %></span><% } %></div>
+<section class="stats">
+  <div class="stat"><small>Ingresos</small><b class="ing"><%= money(ingresos) %></b></div>
+  <div class="stat"><small>Gastos</small><b class="gas"><%= money(gastos) %></b></div>
+  <% if (esActual) { %><div class="stat"><small>Pagos pendientes</small><b><%= money(cuotas) %></b></div><% } %>
+  <div class="stat"><small><%= esActual ? 'Te queda' : 'Balance' %></small><b><%= money(ingresos - gastos - cuotas) %></b></div>
+</section>
+<div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn" data-voz><%- icon('mic') %>Cargar hablando</button><a class="btn sec" href="/nuevo"><%- icon('teclado') %>Cargar a mano</a></div>
+<div class="grid2">
+<section class="card">
+  <div class="card-h"><h2>Movimientos</h2><span class="badge"><%= movs.length %></span></div>
+  <% if (!movs.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('recibo') %></span><p>No hay movimientos en este mes.</p></div><% } %>
+  <div class="list"><% movs.forEach(m => { %>
+    <div class="item con-acts"><%- catIcon(m.cat) %>
+      <span class="t"><b><%= m.descripcion || m.cat %></b><small><%= fecha(m.fecha) %> · <%= m.cat %></small></span>
+      <span class="v <%= m.tipo === 'gasto' ? 'gas' : 'ing' %>"><%= m.tipo === 'gasto' ? '−' : '+' %><%= money(m.monto_cents) %></span>
+      <span class="acts"><% if (!m.origen) { %><a class="mini-btn" href="/gastos/movimientos/<%= m.id %>/editar" aria-label="Editar"><%- icon('editar') %></a><% } %>
+        <form method="post" action="/gastos/movimientos/<%= m.id %>/borrar" data-confirmar="¿Borrar este movimiento?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span>
+    </div>
+  <% }) %></div>
+</section>
+<% if (cats.length) { %>
+<section class="card"><div class="card-h"><h2>¿En qué se va tu plata?</h2></div><%- donut %></section>
+<% } %>
+</div>
+<%- include('../partials/foot') %>

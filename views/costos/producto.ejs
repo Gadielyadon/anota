@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<h1 class="saludo"><%= p.nombre %></h1>
+<% const m = (c) => money(Math.round(c)); %>
+<% if (!r.valido) { %><p class="aviso" role="alert">El margen, Ingresos Brutos y la comisión suman 100% o más, así que no se puede calcular el precio. Corregilo en Impuestos.</p>
+<% } else { %>
+<section class="hero hero-c"><span class="mes">Precio de venta sugerido</span><strong class="big"><%= m(r.precio) %></strong><div class="chipsh"><span><%= aj.iva_pct > 0 ? 'Con IVA: ' + m(r.final) : 'Sin IVA' %></span><span>Costo total: <%= m(r.costo) %> por unidad</span></div></section>
+<section class="resumen">
+  <div class="tarjeta"><small>Ganancia por unidad</small><b class="ing"><%= m(r.ganancia) %></b></div>
+  <div class="tarjeta"><small>Margen sobre el precio</small><b><%= r.margen.toFixed(1).replace('.', ',') %>%</b></div>
+  <div class="tarjeta"><small>Markup sobre el costo</small><b><%= r.markup == null ? '-' : r.markup.toFixed(1).replace('.', ',') + '%' %></b></div>
+  <div class="tarjeta"><small>Punto de equilibrio</small><b><%= r.equilibrio ? r.equilibrio + ' u/mes' : '-' %></b></div>
+</section>
+<% } %>
+<section class="tarjeta grafcard"><h2>¿De qué está hecho el costo?</h2><p class="sub2">Costo por unidad, repartido por rubro</p><%- donutCosto %></section>
+<% if (equilibrio) { %><section class="tarjeta grafcard"><h2>Punto de equilibrio</h2><p class="sub2">Dónde las ventas superan a los costos totales: desde ahí empezás a ganar.</p><%- equilibrio %></section><% } %>
+<% if (ut === 0) { %><p class="vacio-txt">Cargá cuántas unidades vendés por mes para repartir los costos fijos entre tus productos.</p><% } %>
+<div class="tabla"><table class="chica"><tbody>
+  <tr><td>Materiales por tanda</td><td><%= m(r.materiales) %></td></tr>
+  <tr><td>Merma (<%= p.merma_pct || 0 %>%)</td><td><%= m(r.merma) %></td></tr>
+  <tr><td>Mano de obra por tanda</td><td><%= m(r.manoObra) %></td></tr>
+  <tr><td>Costo directo por unidad (÷ <%= p.unidades_por_lote %>)</td><td><%= m(r.directo) %></td></tr>
+  <tr><td>Costos fijos por unidad</td><td><%= m(r.fijoU) %></td></tr>
+  <tr><td><b>Costo total por unidad</b></td><td><b><%= m(r.costo) %></b></td></tr>
+</tbody></table></div>
+<p class="vacio-txt">El punto de equilibrio se calcula como si vendieras solo este producto.</p>
+<h2 class="sub">Ingredientes y materiales</h2>
+<ul class="lista">
+<% ings.forEach(i => { %>
+  <li class="tarjeta fila"><div><b><%= i.nombre %></b><small><%= i.cantidad %> <%= i.unidad %> × <%= money(i.costo_unitario_cents) %> = <%= m(i.cantidad * i.costo_unitario_cents) %></small></div>
+    <form method="post" action="/costos/ingredientes/<%= i.id %>/borrar"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="chico">Borrar</button></form></li>
+<% }) %>
+</ul>
+<form method="post" action="/costos/productos/<%= p.id %>/ingredientes" class="tarjeta form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Agregar ingrediente</h2>
+  <label>Nombre<input name="nombre" placeholder="Ej: Harina" required></label>
+  <label>Cantidad usada por tanda<input name="cantidad" inputmode="decimal" placeholder="0,5" required></label>
+  <label>Unidad<input name="unidad" maxlength="12" placeholder="kg, litro, unidad"></label>
+  <label>Precio de esa unidad (lo que te cuesta 1 kg, 1 litro, 1 unidad)<input name="costo" inputmode="decimal" placeholder="1.800,00" required></label>
+  <button class="boton lav">Agregar</button>
+</form>
+<a class="boton suave" href="/costos/productos/<%= p.id %>/editar">Editar producto</a>
+<form method="post" action="/costos/productos/<%= p.id %>/borrar" class="salir"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="boton suave">Eliminar producto</button></form>
+<%- include('../partials/foot') %>

@@ -1,0 +1,17 @@
+<%- include('partials/head', { titulo: 'Recuperar contraseña' }) %>
+<div class="bg-deco"></div>
+<section class="acceso">
+  <div class="logo"><%- logo() %><h1>Recuperar contraseña</h1></div>
+  <% if (enviado) { %>
+    <div class="card form"><p class="alert ok" role="status">Si ese email tiene una cuenta, te enviamos un enlace para elegir una contraseña nueva. Revisá también la carpeta de spam.</p><a class="btn" href="/login">Volver a ingresar</a></div>
+  <% } else { %>
+    <form method="post" action="/recuperar" class="card form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (error) { %><p class="alert err" role="alert"><%= error %></p><% } %>
+      <label class="field">Email de tu cuenta<input type="email" name="email" autocomplete="email" required></label>
+      <button class="btn">Enviarme el enlace</button>
+      <p class="pie"><a href="/login">Volver</a></p>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

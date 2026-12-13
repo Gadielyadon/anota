@@ -1,0 +1,65 @@
+<%- include('../partials/head', { titulo: 'Pagos del mes' }) %>
+<%- include('../partials/tabs') %>
+<% const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; %>
+<section class="hero" aria-label="Pagos pendientes" style="margin-bottom:14px">
+  <div class="hrow"><span class="pill"><%- icon('calendario') %>Este mes</span></div>
+  <p class="et">Te falta pagar</p>
+  <strong class="big"><%= money(c.totalPendiente) %></strong>
+  <p class="et small"><%= c.pendientes === 0 ? 'No tenés pagos pendientes' : c.pendientes + (c.pendientes === 1 ? ' pago pendiente' : ' pagos pendientes') %></p>
+</section>
+<% if (error) { %><p class="alert err" role="alert" style="margin-bottom:14px"><%= error %></p><% } %>
+<section class="card">
+  <div class="card-h"><h2>Vencimientos</h2></div>
+  <% if (!c.items.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('bandeja') %></span><p>Todavía no hay pagos para este mes. Cargá una compra en cuotas, un gasto fijo o un préstamo.</p></div><% } %>
+  <div class="list"><% c.items.forEach(i => { const atr = !i.pagado && i.vence < hoy; %>
+    <div class="item con-acts <%= i.pagado ? 'hecho' : (atr ? 'atrasado' : '') %>">
+      <span class="fecha-b"><b><%= i.vence.slice(8) %></b><small><%= MES[Number(i.vence.slice(5, 7)) - 1] %></small></span>
+      <span class="t"><b><%= i.nombre %></b><small><%= i.tipo %><%= atr ? ' · atrasado' : '' %></small></span>
+      <span class="v"><%= money(i.monto) %></span>
+      <span class="acts"><form method="post" action="<%= i.url %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="volver" value="pagos"><button class="mini-btn <%= i.pagado ? 'ok' : '' %>"><%- icon('check') %><%= i.pagado ? 'Pagado' : 'Marcar pago' %></button></form></span>
+    </div>
+  <% }) %></div>
+</section>
+<div class="grid2" style="margin-top:14px">
+  <div class="stack">
+    <section class="card">
+      <div class="card-h"><h2>Compras en cuotas</h2></div>
+      <% if (!planes.length) { %><p class="muted small">Moto, heladera, celular… cargá lo que estás pagando en cuotas.</p><% } %>
+      <div class="list"><% planes.forEach(p => { %>
+        <div class="item con-acts"><%- catIcon('Compras en cuotas') %><span class="t"><b><%= p.nombre %></b><small><%= p.cuotas_pagas %> de <%= p.cuotas %> pagas · cuota <%= money(p.cuota_cents) %></small><span class="prog" style="display:block;margin-top:6px"><i style="width:<%= Math.max(2, Math.round(p.cuotas_pagas * 100 / p.cuotas)) %>%"></i></span></span>
+          <span class="v"></span><span class="acts"><form method="post" action="/gastos/planes/<%= p.id %>/borrar" data-confirmar="¿Borrar esta compra en cuotas?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span></div>
+      <% }) %></div>
+    </section>
+    <form id="compra" method="post" action="/gastos/planes" class="card form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Nueva compra en cuotas</h2>
+      <label class="field">¿Qué compraste?<input name="nombre" placeholder="Ej: Moto, heladera" required></label>
+      <div class="row2"><label class="field">Precio total<input name="total" inputmode="decimal" placeholder="1.200.000" required></label>
+      <label class="field">Cuotas<input name="cuotas" type="number" min="1" max="120" required></label></div>
+      <label class="field">Valor de la cuota <small>Si tiene interés. Si no, se calcula sola.</small><input name="cuota" inputmode="decimal"></label>
+      <div class="row2"><label class="field">Primera cuota<input type="date" name="primera" value="<%= hoy %>" required></label>
+      <label class="field">Ya pagaste<input name="pagas" type="number" min="0" value="0"></label></div>
+      <button class="btn">Agregar compra</button>
+    </form>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <div class="card-h"><h2>Gastos fijos</h2></div>
+      <% if (!fijos.length) { %><p class="muted small">Alquiler, luz, internet… lo que pagás todos los meses.</p><% } %>
+      <div class="list"><% fijos.forEach(f => { %>
+        <div class="item con-acts"><%- catIcon('Gastos fijos') %><span class="t"><b><%= f.nombre %></b><small>Todos los meses, el día <%= f.dia_mes %></small></span>
+          <span class="v"><%= money(f.monto_cents) %></span>
+          <span class="acts"><a class="mini-btn" href="/gastos/fijos/<%= f.id %>/editar" aria-label="Editar"><%- icon('editar') %></a><form method="post" action="/gastos/fijos/<%= f.id %>/borrar" data-confirmar="¿Borrar este gasto fijo?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span></div>
+      <% }) %></div>
+    </section>
+    <form id="fijo" method="post" action="/gastos/fijos" class="card form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Nuevo gasto fijo</h2>
+      <label class="field">Nombre<input name="nombre" placeholder="Ej: Alquiler, luz, internet" required></label>
+      <div class="row2"><label class="field">Monto<input name="monto" inputmode="decimal" required></label>
+      <label class="field">Vence el día<input name="dia" type="number" min="1" max="31" required></label></div>
+      <button class="btn">Agregar gasto fijo</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/foot') %>

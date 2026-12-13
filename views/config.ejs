@@ -1,0 +1,63 @@
+<%- include('partials/head', { titulo: 'Más' }) %>
+<div class="grid2">
+<div class="stack">
+  <section class="card">
+    <div class="list">
+      <% if (plan && plan.cobrosActivos && !plan.esAdmin) { %><a class="item" href="/suscripcion"><span class="av tn1"><%- icon('chispa') %></span><span class="t"><b>Tu plan</b><small><%= plan.regalo ? 'Acceso de regalo' : plan.suscripto ? 'Suscripción activa' : plan.enPrueba ? 'Prueba gratis · quedan ' + plan.diasRestantes + ' días' : 'Suscribite para seguir usando la app' %></small></span><span class="v"><%- icon('der') %></span></a><% } %>
+      <a class="item" href="https://wa.me/5493834755724?text=Hola!%20Tengo%20una%20consulta%20sobre%20Anot%C3%A1" target="_blank" rel="noopener"><span class="av tn2"><%- icon('mensaje') %></span><span class="t"><b>¿Dudas? Escribinos</b><small>Te respondemos por WhatsApp</small></span><span class="v"><%- icon('der') %></span></a>
+      <a class="item" href="https://wa.me/5493834755724?text=Hola!%20Quiero%20consultar%20por%20una%20aplicaci%C3%B3n%20para%20mi%20negocio" target="_blank" rel="noopener"><span class="av tn1"><%- icon('maletin') %></span><span class="t"><b>¿Querés una app para tu negocio?</b><small>Hablá con Axsoft</small></span><span class="v"><%- icon('der') %></span></a>
+      <a class="item" href="/guia"><span class="av b"><%- icon('libro') %></span><span class="t"><b>Guía de uso</b><small>Cómo hablarle a la app y sacarle provecho</small></span><span class="v"><%- icon('der') %></span></a>
+      <a class="item" href="/agenda"><span class="av w"><%- icon('agenda') %></span><span class="t"><b>Agenda</b><small>Tus recordatorios</small></span><span class="v"><%- icon('der') %></span></a>
+      <a class="item" href="/gastos/metas"><span class="av o"><%- icon('meta') %></span><span class="t"><b>Metas de ahorro</b><small>Lo que estás juntando</small></span><span class="v"><%- icon('der') %></span></a>
+      <% if (esAdmin) { %><a class="item" href="/admin"><span class="av i"><%- icon('admin') %></span><span class="t"><b>Panel de administración</b><small>Solo para vos</small></span><span class="v"><%- icon('der') %></span></a><% } %>
+    </div>
+  </section>
+  <section class="card form">
+    <h2 class="h-ic"><%- icon('campana') %>Avisos</h2>
+    <% if (!push) { %><p class="alert warn">Las notificaciones todavía no están habilitadas en este servidor.</p><% } else { %>
+    <p class="muted small">Te avisamos antes de cada recordatorio y por la mañana cuando tenés pagos por vencer. En iPhone funcionan con la app instalada en la pantalla de inicio.</p>
+    <p id="push-estado" class="small" role="status"></p>
+    <button type="button" class="btn" id="push-activar" data-key="<%= key %>"><%- icon('campana') %>Activar en este dispositivo</button>
+    <button type="button" class="btn ghost" id="push-desactivar" hidden>Desactivar en este dispositivo</button>
+    <form method="post" action="/push/ajustes" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="field">Avisos de pagos por vencer
+        <select name="dias"><% [0,1,2,3,5,7].forEach(d => { %><option value="<%= d %>" <%= ns.dias_anticipacion === d ? 'selected' : '' %>><%= d === 0 ? 'Solo el día del vencimiento' : d + (d === 1 ? ' día antes' : ' días antes') %></option><% }) %></select></label>
+      <label class="switch">Avisarme también el mismo día<input type="checkbox" name="mismo_dia" value="1" <%= ns.aviso_mismo_dia ? 'checked' : '' %>></label>
+      <label class="switch"><span>Recordarme cargar los gastos<br><small class="muted" style="font-weight:500">Solo si ese día no cargaste nada</small></span><input type="checkbox" name="recordar_carga" value="1" <%= ns.recordar_carga !== 0 ? 'checked' : '' %>></label>
+      <label class="field">¿A qué hora?<select name="hora_carga"><% [12,13,18,19,20,21,22,23].forEach(h => { %><option value="<%= h %>" <%= (ns.hora_carga || 21) === h ? 'selected' : '' %>><%= h %>:00 hs</option><% }) %></select></label>
+      <button class="btn sec">Guardar avisos</button>
+    </form>
+    <% if (dispositivos > 0) { %><form method="post" action="/push/prueba"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block">Enviar una notificación de prueba</button></form><% } %>
+    <% } %>
+  </section>
+  <%- include('partials/instalar', { cerrable: false }) %>
+</div>
+<div class="stack">
+  <section class="card form">
+    <h2 class="h-ic"><%- icon('candado') %>Contraseña</h2>
+    <% if (locals.errorPass && locals.errorPass !== 'La contraseña no es correcta.') { %><p class="alert err" role="alert"><%= errorPass %></p><% } %>
+    <% if (locals.okPass) { %><p class="alert ok" role="status">Contraseña actualizada.</p><% } %>
+    <form method="post" action="/config/password" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="field">Contraseña actual<input type="password" name="actual" autocomplete="current-password" required></label>
+      <label class="field">Contraseña nueva <small>Mínimo 8 caracteres</small><input type="password" name="nueva" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn sec">Cambiar contraseña</button>
+    </form>
+  </section>
+  <section class="card form">
+    <h2 class="h-ic"><%- icon('paquete') %>Tus datos</h2>
+    <a class="btn ghost" href="/config/exportar"><%- icon('descarga') %>Descargar mis datos</a>
+    <details class="mas"><summary>Eliminar mi cuenta</summary>
+    <form method="post" action="/config/eliminar" class="form" data-confirmar="Se van a borrar todos tus datos para siempre. ¿Seguro?">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (locals.errorPass === 'La contraseña no es correcta.') { %><p class="alert err" role="alert"><%= errorPass %></p><% } %>
+      <p class="muted small">Se borran todos tus datos y no se pueden recuperar.</p>
+      <label class="field">Tu contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn danger">Eliminar mi cuenta</button>
+    </form></details>
+  </section>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block"><%- icon('salir') %>Cerrar sesión</button></form>
+</div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<p class="alert info" style="margin-bottom:14px"><%- icon('candado') %><span>Solo vos ves esta pantalla. Muestra cantidades y estados, nunca los montos ni el detalle de las cuentas de los usuarios.</span></p>
+<% grupos.forEach(g => { %>
+  <h2 class="sec-t"><%= g.t %></h2>
+  <section class="stats"><% g.items.forEach(([t, v]) => { %><div class="stat"><small><%= t %></small><b><%= v %></b></div><% }) %></section>
+<% }) %>
+<div class="grid2">
+<section class="card">
+  <div class="card-h"><h2>Registros por día</h2><span class="badge">14 días</span></div>
+  <% if (!dias.length) { %><p class="muted small">Sin registros nuevos en este período.</p><% } %>
+  <% dias.forEach(d => { %><div class="rank"><b><%= d.d.split('-').reverse().join('/') %></b><span class="rm"><%= d.c %></span><div class="prog" style="grid-column:1/-1"><i style="width:<%= Math.round(d.c * 100 / max) %>%"></i></div></div><% }) %>
+</section>
+<section class="card">
+  <div class="card-h"><h2>Preguntas sin respuesta</h2></div>
+  <% if (!sinRespuesta.length) { %><p class="muted small">No hay preguntas sin respuesta.</p><% } else { %>
+  <div class="tabla"><table><thead><tr><th>Pregunta</th><th>Veces</th><th>Última</th></tr></thead><tbody>
+  <% sinRespuesta.forEach(q => { %><tr><td style="white-space:normal"><%= q.p %></td><td><%= q.c %></td><td><%= fechaHora(q.u) %></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</section>
+</div>
+<h2 class="sec-t">Usuarios</h2>
+<section class="card">
+<form method="get" action="/admin" class="escribir" style="margin-bottom:12px"><input type="search" name="q" value="<%= busqueda %>" placeholder="Buscar por nombre o email"><button class="btn sec">Buscar</button></form>
+<div class="tabla"><table>
+  <thead><tr><th>Nombre</th><th>Email</th><th>Plan</th><th>Registro</th><th>Última actividad</th><th>Mov.</th><th>Record.</th><th></th></tr></thead>
+  <tbody>
+  <% usuarios.forEach(u => { %>
+    <tr class="<%= u.suspendido ? 'paga' : '' %>"><td><a href="/admin/usuarios/<%= u.id %>"><b><%= u.nombre %></b></a></td><td><%= u.email %></td><td><%- include('partials/plan-badge', { p: u.p, suspendido: u.suspendido }) %></td><td><%= fechaHora(u.created_at) %></td><td><%= fechaHora(u.last_seen_at) %></td><td><%= u.movs %></td><td><%= u.recs %></td>
+      <td><a class="mini-btn" href="/admin/usuarios/<%= u.id %>">Gestionar</a></td></tr>
+  <% }) %>
+  </tbody></table></div>
+</section>
+<%- include('partials/foot') %>

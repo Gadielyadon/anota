@@ -1,0 +1,6 @@
+<button type="button" id="ayuda-btn" class="ayuda-btn" aria-label="Abrir la ayuda" aria-expanded="false" aria-controls="ayuda-panel" data-csrf="<%= csrf %>"><%- icon('ayuda') %><span>Ayuda</span></button>
+<section id="ayuda-panel" class="ayuda-panel" role="dialog" aria-label="Guía de ayuda" hidden>
+  <header><b>Guía de ayuda</b><button type="button" class="chico" id="ayuda-cerrar" aria-label="Cerrar la ayuda"><%- icon('cerrar') %></button></header>
+  <div class="ayuda-log" role="log" aria-live="polite"></div>
+  <form class="ayuda-form"><input name="q" maxlength="200" placeholder="Escribí tu pregunta" autocomplete="off" aria-label="Tu pregunta"><button class="boton" aria-label="Enviar pregunta"><%- icon('enviar') %></button></form>
+</section>

@@ -1,0 +1,67 @@
+<%- include('partials/head', { titulo: 'Guía de uso' }) %>
+<div class="grid2">
+<div class="stack">
+<section class="card guia-sec">
+  <span class="av b"><%- icon('mic') %></span>
+  <div><h2>Cómo hablarle a la app</h2>
+  <p class="muted">Tocá el botón <b>Hablar</b> (el micrófono del medio, abajo) y hablá como si mandaras un audio de WhatsApp.</p>
+  <ul>
+    <li><b>Hablá claro y de corrido</b>, sin cortar la frase en partes.</li>
+    <li>Decí <b>qué</b> pasó, <b>cuánto</b> y <b>cuándo</b>: «Gasté 15 mil en nafta ayer».</li>
+    <li>Buscá un lugar sin mucho ruido y acercá el celular, sin taparlo.</li>
+    <li>Cuando termines, quedate en silencio un segundo: la app corta sola.</li>
+    <li>Antes de guardar <b>siempre</b> te mostramos lo que entendimos. Si algo está mal, lo corregís ahí mismo.</li>
+  </ul>
+  <div class="bien-mal"><div class="si"><%- icon('ok') %>«Gasté 15 mil en el súper»</div><div class="no"><%- icon('no') %>«Eh… el súper… quince… no, mil… bueno, gasté»</div></div>
+  </div>
+</section>
+<section class="card guia-sec">
+  <span class="av o"><%- icon('mensaje') %></span>
+  <div><h2>Frases que entiende</h2>
+  <p class="muted">Tocá cualquiera para probarla.</p>
+  <div class="frases">
+    <% [['Gastos', 'Gasté 15 mil en el súper'], ['Gastos', 'Pagué la luz 25.000 ayer'], ['Ingresos', 'Cobré el sueldo, 850 mil'], ['Ahorro', 'Ahorré 50 mil para el viaje'],
+        ['Recordatorio', 'El lunes 17 tengo reunión en el banco a las 10, avisame dos horas antes'], ['Recordatorio', 'Recordame mañana a las 9 llamar a mamá'],
+        ['Recordatorio', 'Recordame sacar la basura todos los martes a las 8 de la noche'], ['Préstamo', 'Cargá un préstamo de 500 mil en 12 cuotas de 60 mil'],
+        ['Cuotas', 'Compré una heladera de 900 mil en 6 cuotas'], ['Gasto fijo', 'Pago 80 mil de alquiler todos los meses el día 10']].forEach(([t, f]) => { %>
+      <button type="button" class="frase" data-voz-probar="<%= f %>" style="border:0;text-align:left;cursor:pointer;color:inherit;width:100%"><%- icon('mic') %><span><small class="badge b"><%= t %></small><br>«<%= f %>»</span></button>
+    <% }) %>
+  </div></div>
+</section>
+</div>
+<div class="stack">
+<section class="card guia-sec">
+  <span class="av w"><%- icon('campana') %></span>
+  <div><h2>Recordatorios y avisos</h2>
+  <ol>
+    <li>Agendá lo que tengas que hacer, con la voz o desde <a href="/agenda">Agenda</a>.</li>
+    <li>Elegí cuándo te avisamos: 1 día antes, 2 horas antes, a la hora… podés marcar varios.</li>
+    <li>Activá los avisos en tu celular (te lo pedimos en la Agenda). En iPhone, primero instalá la app.</li>
+    <li>Cuando lo hagas, tocá <b>Hecho</b>. Si se repite (todos los martes, por ejemplo), pasa solo a la próxima fecha.</li>
+  </ol>
+  <p class="muted small" style="margin-top:8px">Tus pagos (cuotas, gastos fijos, préstamos) también aparecen en la agenda.</p></div>
+</section>
+<section class="card guia-sec">
+  <span class="av i"><%- icon('gastos') %></span>
+  <div><h2>Gastos, pagos y préstamos</h2>
+  <ul>
+    <li><b>Movimientos:</b> todo lo que entra y sale, mes por mes.</li>
+    <li><b>Pagos:</b> qué vence este mes. Marcá cada pago y se descuenta solo.</li>
+    <li><b>Préstamos:</b> cargás la cuota y la cantidad de cuotas, y la app arma el cronograma.</li>
+    <li><b>Metas:</b> ponele nombre a lo que querés lograr y te decimos cuánto guardar por mes.</li>
+  </ul></div>
+</section>
+<section class="card guia-sec">
+  <span class="av r"><%- icon('ayuda') %></span>
+  <div><h2>¿El micrófono no anda?</h2>
+  <ul>
+    <li>Cuando el navegador pregunte, tocá <b>Permitir</b> el micrófono.</li>
+    <li>Si lo rechazaste: tocá el candado de la barra de direcciones y habilitá el micrófono.</li>
+    <li>Funciona en Chrome (Android y computadora) y en Safari (iPhone). Necesita internet.</li>
+    <li>Si tu navegador no lo permite, podés <b>escribir la frase</b> o usar el micrófono del teclado del celular: la app la entiende igual.</li>
+  </ul></div>
+</section>
+<button type="button" class="btn sec block" data-bienvenida-ver><%- icon('chispa') %>Ver de nuevo la presentación</button>
+</div>
+</div>
+<%- include('partials/foot') %>

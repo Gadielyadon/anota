@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<% const f = (iso) => iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' }) : '—'; %>
+<% const msg = { regalo: 'Listo, le diste acceso completo.', quitado: 'Se quitó el acceso de regalo.', prueba: 'Se extendió la prueba gratis.' }[ok]; %>
+<% if (msg) { %><p class="alert ok" style="margin-bottom:14px"><%- icon('ok') %><span><%= msg %></span></p><% } %>
+<div class="grid2">
+<div class="stack">
+  <section class="card">
+    <div class="pres-h" style="margin:0"><span class="av tn1" style="font-weight:800"><%= u.nombre.trim().charAt(0).toUpperCase() %></span><div class="t"><b><%= u.nombre %></b><small><%= u.email %></small></div><%- include('partials/plan-badge', { p, suspendido: u.suspendido }) %></div>
+  </section>
+  <section class="stats dos" style="margin:0">
+    <div class="stat"><small>Registro</small><b><%= u.created_at ? new Date(u.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) : '—' %></b></div>
+    <div class="stat"><small>Última vez</small><b><%= u.last_seen_at ? fechaHora(u.last_seen_at) : '—' %></b></div>
+    <div class="stat"><small>Movimientos</small><b><%= datos.movs %></b></div>
+    <div class="stat"><small>Recordatorios</small><b><%= datos.recs %></b></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Estado del plan</h2></div>
+    <div class="list">
+      <div class="item"><span class="av tn5"><%- icon('chispa') %></span><span class="t"><b>Prueba gratis</b><small><%= p.enPrueba ? 'Activa, quedan ' + p.diasRestantes + ' días (hasta el ' + f(u.prueba_hasta) + ')' : 'Terminó el ' + f(u.prueba_hasta) %></small></span><span class="v"></span></div>
+      <div class="item"><span class="av tn2"><%- icon('tarjeta') %></span><span class="t"><b>Mercado Pago</b><small><%= { authorized: 'Suscripción activa', pending: 'Empezó pero no terminó de pagar', paused: 'Pausada', cancelled: 'Cancelada' + (u.pagado_hasta ? ', pagó hasta el ' + f(u.pagado_hasta) : ''), prueba: 'Nunca se suscribió' }[u.plan_estado] || u.plan_estado %></small></span><span class="v"></span></div>
+      <div class="item"><span class="av tn1"><%- icon('regalo') %></span><span class="t"><b>Acceso de regalo</b><small><%= p.regalo ? (p.regaloPermanente ? 'Para siempre' : 'Hasta el ' + f(u.regalo_hasta)) : 'No tiene' %></small></span><span class="v"></span></div>
+    </div>
+  </section>
+</div>
+<div class="stack">
+  <form method="post" action="/admin/usuarios/<%= u.id %>/regalo" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="h-ic"><%- icon('regalo') %>Dar acceso completo</h2>
+    <p class="muted small">Usa la app sin pagar durante el tiempo que elijas. Si ya tiene un regalo, se suma al que le queda. No toca su suscripción de Mercado Pago, así que si está pagando conviene que la cancele.</p>
+    <div class="checks"><% OPC_REGALO.forEach(([v, t], i) => { %><label class="check"><input type="radio" name="duracion" value="<%= v %>" <%= i === 0 ? 'checked' : '' %>><span><%= t %></span></label><% }) %></div>
+    <button class="btn"><%- icon('check') %>Dar acceso</button>
+  </form>
+  <% if (p.regalo) { %><form method="post" action="/admin/usuarios/<%= u.id %>/quitar-regalo" data-confirmar="¿Quitarle el acceso de regalo a <%= u.nombre %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block">Quitar el acceso de regalo</button></form><% } %>
+  <form method="post" action="/admin/usuarios/<%= u.id %>/prueba" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="h-ic"><%- icon('reloj') %>Extender la prueba gratis</h2>
+    <p class="muted small">Para alguien que necesita unos días más para decidir. Le vuelve a llegar el aviso antes de que termine.</p>
+    <div class="checks"><% [7, 15, 30].forEach((d, i) => { %><label class="check"><input type="radio" name="dias" value="<%= d %>" <%= i === 0 ? 'checked' : '' %>><span>+<%= d %> días</span></label><% }) %></div>
+    <button class="btn sec">Extender prueba</button>
+  </form>
+  <% if (u.id !== user.id) { %><form method="post" action="/admin/usuarios/<%= u.id %>/suspender" data-confirmar="<%= u.suspendido ? '¿Reactivar' : '¿Suspender' %> a <%= u.nombre %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="volver" value="ficha"><button class="btn <%= u.suspendido ? 'ok' : 'danger' %> block"><%= u.suspendido ? 'Reactivar cuenta' : 'Suspender cuenta' %></button></form><% } %>
+  <% if (historial.length) { %>
+  <section class="card"><div class="card-h"><h2>Historial</h2></div><div class="list">
+    <% historial.forEach(h => { %><div class="item"><span class="av tn8"><%- icon('lista') %></span><span class="t"><b><%= h.tipo === 'admin' ? h.detalle : ({ crear: 'Inició suscripción', estado: 'Mercado Pago: ' + h.estado, cancelar: 'Canceló la suscripción', webhook: 'Aviso de Mercado Pago' }[h.tipo] || h.tipo) %></b><small><%= fechaHora(h.created_at) %></small></span><span class="v"></span></div><% }) %>
+  </div></section>
+  <% } %>
+</div>
+</div>
+<%- include('partials/foot') %>

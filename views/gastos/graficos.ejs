@@ -1,0 +1,13 @@
+<%- include('../partials/head', { titulo: 'Gráficos' }) %>
+<%- include('../partials/tabs') %>
+<div class="grid2">
+<div>
+<% if (nota1) { %><p class="nota"><%- icon('idea') %><%= nota1 %></p><% } %>
+<section class="card"><div class="card-h"><div><h2>Ingresos y gastos</h2><p class="muted small">Últimos 6 meses</p></div></div><%- evol %></section>
+</div>
+<div>
+<% if (nota2) { %><p class="nota"><%- icon('idea') %><%= nota2 %></p><% } %>
+<section class="card"><div class="card-h"><div><h2>Lo que ya tenés comprometido</h2><p class="muted small">Préstamos, cuotas y gastos fijos de los próximos 6 meses</p></div></div><%- futuro %></section>
+</div>
+</div>
+<%- include('../partials/foot') %>

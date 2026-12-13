@@ -1,0 +1,69 @@
+<%- include('partials/head', { titulo: 'Tu plan' }) %>
+<% const f = (iso) => iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' }) : ''; %>
+<div class="plan-wrap">
+<% if (ok === 'cancelada') { %><p class="alert ok" role="status"><%- icon('ok') %><span>Cancelamos tu suscripción. No se te va a cobrar más<%= p.pagadoHasta ? ' y podés seguir usando la app hasta el ' + f(p.pagadoHasta) : '' %>.</span></p><% } %>
+<% if (ok === 'vuelta' && p.suscripto) { %><p class="alert ok" role="status"><%- icon('ok') %><span><b>¡Listo, ya estás suscripto!</b> Gracias por apoyar Anotá.</span></p><% } %>
+<% if (error) { %><p class="alert err" role="alert"><%- icon('no') %><span><%= error %></span></p><% } %>
+
+<% if (p.esAdmin) { %>
+  <section class="card"><div class="vacio"><span class="vacio-ic"><%- icon('admin') %></span><b>Sos administrador</b><p>Tu cuenta no paga suscripción.</p></div></section>
+<% } else if (p.regalo) { %>
+  <section class="hero">
+    <div class="hrow"><span class="pill"><%- icon('regalo') %>Acceso de regalo</span></div>
+    <p class="et">Tenés acceso completo</p><strong class="big" style="font-size:1.9rem"><%= p.regaloPermanente ? 'Sin vencimiento' : 'Hasta el ' + f(p.regaloHasta) %></strong>
+    <p class="et small">Es un regalo de Axsoft. No tenés que pagar nada mientras dure.</p>
+  </section>
+<% } else if (!p.cobrosActivos) { %>
+  <section class="card"><div class="vacio"><span class="vacio-ic"><%- icon('chispa') %></span><b>Uso libre</b><p>Por ahora la app es gratis para todos.</p></div></section>
+<% } else if (p.suscripto) { %>
+  <section class="hero">
+    <div class="hrow"><span class="pill"><%- icon('ok') %>Suscripción activa</span></div>
+    <p class="et">Pagás</p><strong class="big"><%= money(p.precio * 100) %> <small style="font-size:1rem">por mes</small></strong>
+    <p class="et small">Se cobra automáticamente con Mercado Pago.<%= p.pruebaHasta && new Date(p.pruebaHasta) > new Date() ? ' El primer cobro es el ' + f(p.pruebaHasta) + ', cuando termina tu prueba.' : '' %></p>
+  </section>
+  <section class="card form" style="margin-top:14px">
+    <h2>Administrar</h2>
+    <p class="muted small">Podés cancelar cuando quieras. Lo que ya pagaste lo seguís usando hasta el final del período.</p>
+    <form method="post" action="/suscripcion/cancelar" data-confirmar="¿Seguro que querés cancelar la suscripción?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger block">Cancelar suscripción</button></form>
+  </section>
+<% } else { %>
+  <section class="hero plan-hero">
+    <div class="hrow"><span class="pill"><%- icon('chispa') %><%= p.enPrueba ? (p.diasRestantes === 1 ? 'Último día de prueba' : 'Te quedan ' + p.diasRestantes + ' días de prueba') : (p.conAcceso ? 'Suscripción cancelada' : 'Tu prueba terminó') %></span></div>
+    <p class="et"><%= p.enPrueba ? 'Seguí usando Anotá por' : 'Volvé a usar Anotá por' %></p>
+    <strong class="big"><%= money(p.precio * 100) %> <small style="font-size:1rem">por mes</small></strong>
+    <p class="et small"><%= p.enPrueba ? 'Si te suscribís ahora, el primer cobro es cuando termina la prueba.' : (p.conAcceso ? 'Podés usar la app hasta el ' + f(p.pagadoHasta) + '.' : 'Tus datos están guardados: apenas te suscribas, aparecen como los dejaste.') %></p>
+  </section>
+
+  <% if (p.pendiente) { %>
+  <section class="card form" style="margin-top:14px">
+    <p class="alert info"><%- icon('reloj') %><span>Empezaste la suscripción pero Mercado Pago todavía no nos confirmó el pago.</span></p>
+    <a class="btn mp" href="<%= p.initPoint %>">Terminar el pago en Mercado Pago</a>
+    <form method="post" action="/suscripcion/actualizar"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block"><%- icon('repetir') %>Ya pagué, actualizar</button></form>
+  </section>
+  <% } %>
+
+  <section class="card form" style="margin-top:14px">
+    <h2>Qué incluye</h2>
+    <ul class="incluye">
+      <li><%- icon('mic') %>Cargá gastos, ingresos y recordatorios hablando</li>
+      <li><%- icon('campana') %>Recordatorios con avisos en tu celular</li>
+      <li><%- icon('torta') %>Presupuestos con alertas cuando te acercás al tope</li>
+      <li><%- icon('banco') %>Préstamos, cuotas y gastos fijos con sus vencimientos</li>
+      <li><%- icon('meta') %>Metas de ahorro y gráficos de tus gastos</li>
+    </ul>
+    <form method="post" action="/suscripcion" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="field">Email de tu cuenta de Mercado Pago <small>Tiene que ser el mismo con el que vas a pagar</small><input type="email" name="email" value="<%= p.mpEmail %>" required autocomplete="email"></label>
+      <button class="btn mp"><%- icon('tarjeta') %>Suscribirme con Mercado Pago</button>
+      <p class="muted small center">Pagás con tarjeta o dinero en cuenta. Se renueva sola todos los meses y la cancelás desde acá cuando quieras.</p>
+    </form>
+  </section>
+  <% if (!p.conAcceso) { %>
+  <section class="card" style="margin-top:14px"><div class="list">
+    <a class="item" href="/config/exportar"><span class="av tn8"><%- icon('descarga') %></span><span class="t"><b>Descargar mis datos</b><small>Una copia de todo lo que cargaste</small></span><span class="v"><%- icon('der') %></span></a>
+    <form method="post" action="/logout" class="item" style="margin:0"><input type="hidden" name="_csrf" value="<%= csrf %>"><span class="av tn8"><%- icon('salir') %></span><button class="t" style="all:unset;cursor:pointer;font-weight:700">Cerrar sesión</button><span class="v"></span></form>
+  </div></section>
+  <% } %>
+<% } %>
+</div>
+<%- include('partials/foot') %>

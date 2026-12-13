@@ -1,0 +1,17 @@
+<%- include('partials/head', { titulo: 'Nueva contraseña' }) %>
+<div class="bg-deco"></div>
+<section class="acceso">
+  <div class="logo"><%- logo() %><h1>Nueva contraseña</h1></div>
+  <% if (invalido) { %>
+    <div class="card form"><p class="alert err" role="alert">El enlace venció o ya fue usado. Pedí uno nuevo.</p><a class="btn" href="/recuperar">Pedir otro enlace</a></div>
+  <% } else { %>
+    <form method="post" action="/restablecer/<%= token %>" class="card form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (locals.error) { %><p class="alert err" role="alert"><%= error %></p><% } %>
+      <label class="field">Contraseña nueva <small>Mínimo 8 caracteres</small><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="field">Repetila<input type="password" name="confirmar" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn">Guardar contraseña</button>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

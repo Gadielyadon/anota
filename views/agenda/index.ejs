@@ -1,0 +1,48 @@
+<%- include('../partials/head', { titulo: 'Agenda' }) %>
+<% if (ok) { %><div data-toast="<%= ok === 'voz' ? '¡Listo! Recordatorio agendado.' : 'Recordatorio guardado.' %>" hidden></div><% } %>
+<section class="hero" style="margin-bottom:14px">
+  <div class="hrow"><span class="pill"><%- icon('campana') %>Tus recordatorios</span></div>
+  <p class="et">Para hoy</p>
+  <strong class="big"><%= hoyN %> <%= hoyN === 1 ? 'cosa' : 'cosas' %></strong>
+  <p class="et small"><%= total %> <%= total === 1 ? 'recordatorio pendiente' : 'recordatorios pendientes' %> en total</p>
+</section>
+<div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn" data-voz data-voz-ej="El lunes a las 10 tengo turno con el médico, avisame 2 horas antes"><%- icon('mic') %>Hablar</button><a class="btn sec" href="/agenda/nuevo"><%- icon('mas') %>A mano</a></div>
+<% if (push) { %>
+<section class="card" id="push-caja" hidden style="margin-bottom:14px">
+  <div class="card-h" style="margin-bottom:6px"><h2 class="h-ic"><%- icon('campana') %>Activá los avisos</h2></div>
+  <p class="muted small" style="margin-bottom:12px">Para que te avisemos antes de cada recordatorio, activá las notificaciones en este dispositivo. En iPhone, primero instalá la app en la pantalla de inicio.</p>
+  <p id="push-estado" class="small muted" role="status"></p>
+  <button type="button" class="btn block" id="push-activar" data-key="<%= key %>"><%- icon('campana') %>Activar avisos</button>
+  <button type="button" id="push-desactivar" hidden></button>
+</section>
+<% } else { %>
+<p class="alert warn" style="margin-bottom:14px"><%- icon('campana') %><span>Las notificaciones todavía no están configuradas en el servidor. Tus recordatorios se guardan igual y los ves acá.</span></p>
+<% } %>
+<% if (!grupos.length) { %>
+<section class="card"><div class="vacio"><span class="vacio-ic"><%- icon('agenda') %></span><b>Tu agenda está vacía</b><p>Tocá <b>Hablar</b> y decí, por ejemplo: «Recordame el viernes a las 18 buscar a los chicos».</p></div></section>
+<% } %>
+<% grupos.forEach(g => { %>
+  <h2 class="sec-t" style="<%= g.clave === 'atrasados' ? 'color:var(--bad)' : '' %>"><%= g.titulo %></h2>
+  <section class="card"><div class="list">
+  <% g.items.forEach(i => { if (i.clase === 'pago') { %>
+    <div class="item <%= i.atrasado ? 'atrasado' : '' %>"><%- catIcon(/préstamo/i.test(i.tipo) ? 'Préstamos' : /cuota/i.test(i.tipo) ? 'Compras en cuotas' : 'Gastos fijos') %><span class="t"><b><%= i.titulo %></b><small><%= i.tipo %> · vence <%= fecha(i.fecha) %></small></span><span class="v"><%= money(i.monto) %><small><a href="/gastos/pagos">Ver pagos</a></small></span></div>
+  <% } else { %>
+    <div class="item con-acts <%= i.atrasado ? 'atrasado' : '' %>">
+      <span class="fecha-b"><b><% if (i.hora) { %><%= i.hora %><% } else { %><%- icon('sol') %><% } %></b><small><%= i.hora ? 'hs' : 'todo el día' %></small></span>
+      <a class="t" href="/agenda/<%= i.id %>/editar" style="color:inherit"><b><%= i.titulo %></b><small class="meta-l"><% if (i.atrasado) { %><span><%= fecha(i.fecha) %></span><% } %><% if (i.lugar) { %><span><%- icon('lugar') %><%= i.lugar %></span><% } %><% if (i.repetir !== 'no') { %><span><%- icon('repetir') %></span><% } %><span><%- icon('campana') %><%= avisosDe(i).map(etiquetaAviso).join(', ') %></span></small></a>
+      <span class="v"></span>
+      <span class="acts"><form method="post" action="/agenda/<%= i.id %>/hecho"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn ok"><%- icon('check') %>Hecho</button></form>
+        <form method="post" action="/agenda/<%= i.id %>/borrar" data-confirmar="¿Borrar este recordatorio?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span>
+    </div>
+  <% } }) %>
+  </div></section>
+<% }) %>
+<% if (hechos.length) { %>
+<details class="card mas" style="margin-top:14px"><summary>Hechos recientemente (<%= hechos.length %>)</summary>
+  <div class="list"><% hechos.forEach(h => { %>
+    <div class="item con-acts hecho"><span class="av o"><%- icon('check') %></span><span class="t"><b><%= h.titulo %></b><small><%= fecha(h.fecha_hora.slice(0, 10)) %></small></span><span class="v"></span>
+      <span class="acts"><form method="post" action="/agenda/<%= h.id %>/hecho"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn">Deshacer</button></form></span></div>
+  <% }) %></div>
+</details>
+<% } %>
+<%- include('../partials/foot') %>

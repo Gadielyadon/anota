@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<h1 class="saludo">Gráficos</h1>
+<%- include('../partials/tabs-costos') %>
+<% if (nota1) { %><p class="nota c"><%= nota1 %></p><% } %>
+<section class="tarjeta grafcard"><h2>Costo y ganancia de cada producto</h2><p class="sub2">La barra completa es el precio de venta sugerido (sin IVA)</p><%- precios %></section>
+<% if (nota2) { %><p class="nota c"><%= nota2 %></p><% } %>
+<section class="tarjeta grafcard"><h2>Tus costos fijos</h2><p class="sub2">En qué se va la plata que pagás todos los meses</p><%- fijos %></section>
+<%- include('../partials/foot') %>

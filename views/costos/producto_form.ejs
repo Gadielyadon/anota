@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<h1 class="saludo">Producto</h1>
+<form method="post" action="<%= accion %>" class="tarjeta form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% if (error) { %><p class="aviso" role="alert"><%= error %></p><% } %>
+  <label>Nombre<input name="nombre" value="<%= p.nombre || '' %>" placeholder="Ej: Budín de limón" required></label>
+  <label>Unidades que salen de cada tanda<input name="unidades" inputmode="decimal" value="<%= p.unidades || '' %>" placeholder="Ej: 12" required></label>
+  <label>Merma o desperdicio (%)<input name="merma" inputmode="decimal" value="<%= p.merma || '' %>" placeholder="0"></label>
+  <label>Mano de obra por tanda (tu tiempo o sueldos)<input name="mano" inputmode="decimal" value="<%= p.mano || '' %>" placeholder="0,00"></label>
+  <label>Unidades que vendés por mes (aprox.)<input name="ventas" inputmode="decimal" value="<%= p.ventas || '' %>" placeholder="Para repartir costos fijos"></label>
+  <label>Margen de ganancia deseado (%), vacío = el general<input name="margen" inputmode="decimal" value="<%= p.margen ?? '' %>"></label>
+  <button class="boton lav">Guardar producto</button>
+  <a class="pie" href="/costos">Cancelar</a>
+</form>
+<%- include('../partials/foot') %>

@@ -1,0 +1,89 @@
+<%- include('partials/head', { titulo: 'Inicio' }) %>
+<% if (bienvenida) { %><div data-bienvenida hidden></div><% } %>
+<% if (guardado) { %><div data-toast="¡Listo! Se guardó tu movimiento." hidden></div><% } %>
+<p class="muted small" style="margin:2px 2px 2px"><%= hoyTxt %></p>
+<h2 style="font-size:1.55rem;font-weight:800;margin:0 2px 16px"><%= saludo %>, <%= user.nombre.split(' ')[0] %></h2>
+<div class="dash">
+<div class="stack">
+  <section class="hero" aria-label="Resumen del mes">
+    <div class="hrow"><span class="pill"><%- icon('calendario') %><%= G.mesTxt %></span><a class="pill" href="/gastos" style="color:#fff">Ver detalle <%- icon('der') %></a></div>
+    <p class="et">Te queda disponible</p>
+    <strong class="big"><%= money(G.disponible) %></strong>
+    <p class="et small"><%= G.chips.join(' · ') %></p>
+    <div class="barra-h" role="img" aria-label="Usaste el <%= G.usado %>% de lo que entró"><i style="width:<%= Math.max(G.usado, 2) %>%"></i></div>
+    <div class="minis">
+      <div class="mini"><small>Ingresos</small><b><%= money(G.ingresos) %></b></div>
+      <div class="mini"><small>Gastos</small><b><%= money(G.gastos) %></b></div>
+      <div class="mini"><small>A pagar</small><b><%= money(G.pendiente) %></b></div>
+    </div>
+  </section>
+
+  <button type="button" class="voz-cta" data-voz>
+    <span class="orb"><%- icon('mic') %></span>
+    <span><b>Hablale a la app</b><small>Decí, por ejemplo: «Gasté 15 mil en el súper» o «El lunes a las 10 tengo turno con el médico»</small></span>
+  </button>
+
+  <nav class="acciones" aria-label="Cargar a mano">
+    <a class="accion" href="/nuevo?tipo=gasto"><span class="ib c1"><%- icon('abajo') %></span>Gasto</a>
+    <a class="accion" href="/nuevo?tipo=ingreso"><span class="ib c2"><%- icon('arriba') %></span>Ingreso</a>
+    <a class="accion" href="/agenda/nuevo"><span class="ib c3"><%- icon('campana') %></span>Recordatorio</a>
+    <a class="accion" href="/gastos/prestamos/nuevo"><span class="ib c4"><%- icon('banco') %></span>Préstamo</a>
+  </nav>
+  <%- include('partials/instalar', { cerrable: true }) %>
+
+  <section class="card">
+    <div class="card-h"><h2>¿En qué se va tu plata?</h2><a href="/gastos/graficos">Gráficos</a></div>
+    <% if (!G.cats.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('torta') %></span><p>Cuando cargues tus primeros gastos, acá vas a ver en qué se va la plata.</p></div><% } else { %>
+    <div class="dona"><%- donut %>
+      <div><% G.cats.forEach(c => { %>
+        <div class="rank"><%- catIcon(c.cat, 'em') %><b><%= c.cat %></b><span class="rm"><%= money(c.t) %></span><div class="prog"><i style="width:<%= Math.max(c.pct, 2) %>%;background:<%= c.color %>"></i></div></div>
+      <% }) %></div></div>
+    <% } %>
+  </section>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <div class="card-h"><h2>Próximos recordatorios</h2><a href="/agenda">Ver agenda</a></div>
+    <% if (!recs.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('campana') %></span><p>No tenés nada agendado. Tocá <b>Hablar</b> y decí: «Recordame mañana a las 9 llamar al banco».</p><a class="btn sec sm" href="/agenda/nuevo">+ Nuevo recordatorio</a></div><% } %>
+    <div class="list"><% recs.forEach(r => { %>
+      <a class="item" href="/agenda/<%= r.id %>/editar"><span class="av b"><%- icon(r.repetir !== 'no' ? 'repetir' : 'campana') %></span><span class="t"><b><%= r.titulo %></b><small><%= r.cuandoTxt %><%= r.lugar ? ' · ' + r.lugar : '' %></small></span><span class="v"><%- icon('der') %></span></a>
+    <% }) %></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Presupuestos del mes</h2><a href="/gastos/presupuestos"><%= pres.length ? 'Ver todos' : 'Crear' %></a></div>
+    <% if (!pres.length) { %><a class="item" href="/gastos/presupuestos" style="border:0"><span class="av tn5"><%- icon('torta') %></span><span class="t"><b>Ponele un tope a tus gastos</b><small>Te avisamos al llegar al 80% y si te pasás</small></span><span class="v"><%- icon('der') %></span></a><% } %>
+    <% pres.forEach(p => { %>
+      <div class="pres compacto"><div class="pres-h"><%- catIcon(p.cat) %><div class="t"><b><%= p.cat %></b><small><%= p.queda >= 0 ? 'Te quedan ' + money(p.queda) : 'Te pasaste ' + money(-p.queda) %></small></div><span class="badge <%= { ok: 'o', cerca: 'w', pasado: 'r' }[p.nivel] %>"><%= p.pct %>%</span></div>
+      <div class="prog pres-bar <%= p.nivel %>"><i style="width:<%= Math.min(100, Math.max(p.pct, 2)) %>%"></i></div></div>
+    <% }) %>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Pagos que vienen</h2><a href="/gastos/pagos">Ver todos</a></div>
+    <% if (!G.proximos.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('ok') %></span><p>No tenés pagos pendientes este mes.</p></div><% } %>
+    <div class="list"><% G.proximos.forEach(i => { %>
+      <div class="item <%= i.atrasado ? 'atrasado' : '' %>"><span class="fecha-b"><b><%= i.dia %></b><small><%= i.mes %></small></span><span class="t"><b><%= i.nombre %></b><small><%= i.tipo %><%= i.atrasado ? ' · atrasado' : '' %></small></span><span class="v"><%= money(i.monto) %></span></div>
+    <% }) %></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Últimos movimientos</h2><a href="/gastos">Ver todos</a></div>
+    <% if (!G.recientes.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('recibo') %></span><p>Todavía no cargaste movimientos.</p></div><% } %>
+    <div class="list"><% G.recientes.forEach(m => { %>
+      <div class="item"><%- catIcon(m.cat) %><span class="t"><b><%= m.descripcion || m.cat %></b><small><%= fecha(m.fecha) %> · <%= m.cat %></small></span><span class="v <%= m.tipo === 'gasto' ? 'gas' : 'ing' %>"><%= m.tipo === 'gasto' ? '−' : '+' %><%= money(m.monto_cents) %></span></div>
+    <% }) %></div>
+  </section>
+
+  <% if (G.metas.length) { %>
+  <section class="card">
+    <div class="card-h"><h2>Tus metas</h2><a href="/gastos/metas">Ver todas</a></div>
+    <% G.metas.slice(0, 3).forEach(mt => { %>
+      <div class="meta"><div class="meta-h"><%- metaIcon(mt.emoji) %><div><b><%= mt.nombre %></b><small><%= money(mt.ahorrado) %> de <%= money(mt.meta_cents) %></small></div><b><%= mt.pct %>%</b></div><div class="prog o"><i style="width:<%= Math.max(mt.pct, 2) %>%"></i></div></div>
+    <% }) %>
+  </section>
+  <% } %>
+</div>
+</div>
+<%- include('partials/foot') %>

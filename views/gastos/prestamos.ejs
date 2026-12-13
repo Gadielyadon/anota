@@ -1,0 +1,13 @@
+<%- include('../partials/head', { titulo: 'Préstamos' }) %>
+<%- include('../partials/tabs') %>
+<div class="btn-row" style="margin-bottom:14px"><a class="btn" href="/gastos/prestamos/nuevo"><%- icon('mas') %>Agregar préstamo</a><button type="button" class="btn sec" data-voz data-voz-ej="Cargá un préstamo de 500 mil en 12 cuotas"><%- icon('mic') %>Decirlo con la voz</button></div>
+<section class="card">
+  <div class="card-h"><h2>Tus préstamos</h2></div>
+  <% if (!lista.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('banco') %></span><p>Todavía no cargaste préstamos. Con uno cargado ves el cronograma completo y qué cuota vence.</p></div><% } %>
+  <div class="list"><% lista.forEach(l => { const pct = Math.max(2, Math.round(l.pagas * 100 / l.plazo_meses)); %>
+    <a class="item" href="/gastos/prestamos/<%= l.id %>"><span class="av w"><%- icon('banco') %></span>
+      <span class="t"><b><%= l.nombre %></b><small><%= l.pagas %> de <%= l.plazo_meses %> cuotas pagas</small><span class="prog" style="display:block;margin-top:6px"><i style="width:<%= pct %>%"></i></span></span>
+      <span class="v"><% if (l.proxima) { %><%= money(l.proxima_cents) %><small>vence <%= fecha(l.proxima) %></small><% } else { %><span class="badge o"><%- icon('check', 'xs') %>Terminado</span><% } %></span></a>
+  <% }) %></div>
+</section>
+<%- include('../partials/foot') %>

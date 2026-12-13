@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<h1 class="saludo">Costos y precios</h1>
+<%- include('../partials/tabs-costos') %>
+<section class="hero hero-c" aria-label="Resumen del negocio">
+  <span class="mes">Tu negocio</span>
+  <p class="et">Ganancia mensual estimada</p>
+  <strong class="big"><%= ut > 0 ? money(Math.round(ganancia)) : '$ 0,00' %></strong>
+  <div class="chipsh"><span>Costos fijos: <%= money(ft) %> por mes</span><span><%= lista.length %> <%= lista.length === 1 ? 'producto' : 'productos' %></span><% if (ut === 0 && lista.length) { %><span>Cargá cuántas unidades vendés por mes</span><% } %></div>
+</section>
+<div class="barra-acc"><a class="boton lav" href="/costos/productos/nuevo">+ Nuevo producto</a></div>
+<% if (!lista.length) { %><section class="tarjeta"><p class="vacio-txt">Cargá tu primer producto con sus ingredientes y la app te calcula el costo y el precio de venta con tu margen. Si cargás también tus costos fijos (alquiler, luz, sueldos), el cálculo los reparte entre tus productos.</p></section><% } %>
+<div class="prods">
+<% lista.forEach(({ p, r }) => { %>
+  <a class="prod" href="/costos/productos/<%= p.id %>"><span class="em">🏷️</span><b><%= p.nombre %></b><small>Costo <%= money(Math.round(r.costo)) %> por unidad</small>
+    <% if (r.precio != null) { %><strong class="pr"><%= money(Math.round(r.precio)) %></strong><small>precio de venta sugerido</small><span class="gan">Ganancia <%= money(Math.round(r.ganancia)) %> por unidad</span>
+    <% } else { %><small>Revisá el margen: no se puede calcular el precio.</small><% } %></a>
+<% }) %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,75 @@
+<%- include('partials/head', { titulo: 'Mi resumen' }) %>
+<h1 class="saludo">Mi resumen</h1>
+<% if (G) { %>
+<section class="hero" aria-label="Resumen del mes">
+    <span class="mes"><%= G.mesTxt %></span>
+    <p class="et">Te queda disponible</p>
+    <strong class="big"><%= money(G.disponible) %></strong>
+    <div class="chipsh"><% G.chips.forEach(c => { %><span><%= c %></span><% }) %></div>
+    <svg class="pbar" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label="Usaste el <%= G.usado %>% de lo que entró"><rect width="100" height="8" rx="4" fill="rgba(255,255,255,.28)"/><rect width="<%= Math.max(G.usado, 2) %>" height="8" rx="4" fill="#FFD36B"/></svg>
+    <div class="minis">
+      <div class="mini"><small>Ingresos</small><b><%= money(G.ingresos) %></b></div>
+      <div class="mini"><small>Gastos</small><b><%= money(G.gastos) %></b></div>
+      <div class="mini"><small>Ahorro e inversión</small><b><%= money(G.ahorroMes) %></b><small>Tenés <%= money(G.ahorroTotal) %></small></div>
+    </div>
+  </section>
+
+  <% } %>
+<div class="resto grid2">
+  <% if (G) { %>
+    <section class="tarjeta">
+      <div class="cab-card"><h2>Próximos pagos</h2><a href="/gastos/pagos">Ver todos</a></div>
+      <% if (!G.proximos.length) { %><p class="vacio-txt">No tenés pagos pendientes. Cargá un <a href="/gastos/prestamos/nuevo">préstamo</a>, una <a href="/gastos/pagos#compra">compra en cuotas</a> o un <a href="/gastos/pagos#fijo">gasto fijo</a> y te avisamos antes de que venzan.</p><% } %>
+      <% G.proximos.forEach(i => { %>
+        <div class="venc <%= i.atrasado ? 'atrasado' : '' %>"><div class="fecha-b"><b><%= i.dia %></b><small><%= i.mes %></small></div><div class="vt"><b><%= i.nombre %></b><small><%= i.tipo %><%= i.atrasado ? ' · atrasado' : '' %></small></div><strong><%= money(i.monto) %></strong></div>
+      <% }) %>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cab-card"><h2>Tus metas 🚀</h2><a href="/gastos/metas">Ver todas</a></div>
+      <% if (!G.metas.length) { %><p class="vacio-txt">Todavía no tenés metas. Ponele nombre a lo que querés lograr y te decimos cuánto guardar por mes.</p><% } %>
+      <% G.metas.slice(0, 3).forEach(mt => { %>
+        <div class="meta"><div class="meta-h"><span class="em"><%= mt.emoji || '🎯' %></span><div><b><%= mt.nombre %></b><small>Llevás <%= money(mt.ahorrado) %> de <%= money(mt.meta_cents) %></small></div><strong><%= mt.pct %>%</strong></div>
+          <svg class="pbar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" fill="#E3EDF8"/><rect width="<%= Math.max(mt.pct, 2) %>" height="8" rx="4" fill="#7C6CF0"/></svg>
+          <% if (mt.porMes) { %><small class="sug">Para <%= mt.hasta %> · guardá <%= money(mt.porMes) %> por mes</small><% } %></div>
+      <% }) %>
+      <a class="boton suave" href="/gastos/metas">+ Nueva meta</a>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cab-card"><h2>¿En qué se va tu plata? 🍩</h2><a href="/gastos/graficos">Más gráficos</a></div>
+      <% if (!G.cats.length) { %><p class="vacio-txt">Cuando cargues tus primeros gastos, acá vas a ver en qué categorías se va la plata.</p><% } else { %>
+      <div class="dona"><%- donut %>
+        <div class="ranks"><% G.cats.forEach(c => { %>
+          <div class="rank"><span class="em"><%= c.emoji %></span><b><%= c.cat %></b><span class="rm"><%= money(c.t) %></span><small><%= c.pct %>%</small>
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" fill="#E3EDF8"/><rect width="<%= Math.max(c.pct, 2) %>" height="8" rx="4" fill="<%= c.color %>"/></svg></div>
+        <% }) %></div></div>
+      <% } %>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cab-card"><h2>Últimos movimientos</h2><a href="/gastos">Ver todos</a></div>
+      <% if (!G.recientes.length) { %><p class="vacio-txt">Todavía no cargaste movimientos. Probá con el primero en «Nuevo movimiento».</p><% } %>
+      <% G.recientes.forEach(m => { %>
+        <div class="mov"><span class="em"><%= m.emoji %></span><div class="vt"><b><%= m.descripcion || m.cat %></b><small><%= fecha(m.fecha) %> · <%= m.cat %></small></div>
+          <strong class="<%= m.tipo === 'gasto' ? 'gas' : 'ing' %>"><%= m.tipo === 'gasto' ? '-' : '+' %><%= money(m.monto_cents) %></strong></div>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <% if (N) { %>
+    <section class="hero hero-c" aria-label="Resumen del negocio">
+      <span class="mes">Tu negocio</span>
+      <p class="et">Ganancia mensual estimada</p>
+      <strong class="big"><%= N.ut > 0 ? money(Math.round(N.ganancia)) : '$ 0,00' %></strong>
+      <div class="chipsh"><span>Costos fijos: <%= money(N.ft) %> por mes</span><span><%= N.n %> <%= N.n === 1 ? 'producto' : 'productos' %></span><% if (N.ut === 0 && N.n > 0) { %><span>Cargá cuántas unidades vendés por mes</span><% } %></div>
+    </section>
+    <section class="tarjeta">
+      <div class="cab-card"><h2>Tus productos</h2><a href="/costos">Ver todos</a></div>
+      <% if (!N.top.length) { %><p class="vacio-txt">Cargá un producto con sus ingredientes y te calculamos el costo y el precio de venta con tu margen.</p><% } %>
+      <% N.top.forEach(p => { %><a class="mov" href="/costos/productos/<%= p.id %>"><span class="em">🏷️</span><div class="vt"><b><%= p.nombre %></b><small>Costo <%= money(p.costo) %> por unidad</small></div><strong><%= money(p.precio) %></strong></a><% }) %>
+      <a class="boton lav" href="/costos/productos/nuevo">Calcular el precio de un producto</a>
+    </section>
+  <% } %>
+  </div>
+<%- include('partials/foot') %>

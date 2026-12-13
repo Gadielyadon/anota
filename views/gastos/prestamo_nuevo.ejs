@@ -1,0 +1,15 @@
+<%- include('../partials/head', { titulo: 'Nuevo préstamo', volver: '/gastos/prestamos' }) %>
+<div style="max-width:560px">
+<form method="post" action="/gastos/prestamos" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <p class="alert info"><%- icon('idea') %><span>Poné los datos que te da el banco. La app arma el cronograma y vos vas marcando cada cuota como paga.</span></p>
+  <% if (typeof error !== 'undefined' && error) { %><p class="alert err" role="alert"><%= error %></p><% } %>
+  <label class="field">Nombre<input name="nombre" value="<%= f.nombre || '' %>" placeholder="Ej: Préstamo del banco" required></label>
+  <div class="row2"><label class="field">Valor de la cuota<input name="cuota" inputmode="decimal" value="<%= f.cuota || '' %>" placeholder="70.000" required></label>
+  <label class="field">Cantidad de cuotas<input name="plazo" type="number" min="1" max="360" value="<%= f.plazo || '' %>" required></label></div>
+  <div class="row2"><label class="field">Primera cuota<input type="date" name="inicio" value="<%= f.inicio %>" required></label>
+  <label class="field">Ya pagaste<input name="pagas" type="number" min="0" value="<%= f.pagas %>"></label></div>
+  <button class="btn">Crear cronograma</button>
+</form>
+</div>
+<%- include('../partials/foot') %>

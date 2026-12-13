@@ -1,0 +1,15 @@
+<%- include('partials/head', { titulo: 'Crear cuenta' }) %>
+<div class="bg-deco"></div>
+<section class="acceso">
+  <div class="logo"><%- logo() %><h1>Creá tu cuenta</h1><p>Es gratis y tarda un minuto.</p></div>
+  <form method="post" action="/registro" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (error) { %><p class="alert err" role="alert"><%= error %></p><% } %>
+    <label class="field">Tu nombre<input name="nombre" value="<%= form.nombre || '' %>" autocomplete="name" required></label>
+    <label class="field">Email<input type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" required></label>
+    <label class="field">Contraseña <small>Mínimo 8 caracteres</small><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn">Crear cuenta</button>
+    <p class="pie">¿Ya tenés cuenta? <a href="/login"><b>Ingresar</b></a></p>
+  </form>
+</section>
+<%- include('partials/foot') %>
