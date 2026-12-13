@@ -22,8 +22,9 @@ router.post('/baja', (req, res) => {
 router.post('/ajustes', (req, res) => {
   const d = Math.min(7, Math.max(0, parseInt(req.body.dias, 10) || 0));
   const h = Math.min(23, Math.max(8, parseInt(req.body.hora_carga, 10) || 21));
-  db.prepare('UPDATE notification_settings SET dias_anticipacion = ?, aviso_mismo_dia = ?, recordar_carga = ?, hora_carga = ? WHERE user_id = ?')
-    .run(d, req.body.mismo_dia ? 1 : 0, req.body.recordar_carga ? 1 : 0, h, res.locals.user.id);
+  const cada = [5, 10, 15].includes(Number(req.body.insistir_cada)) ? Number(req.body.insistir_cada) : 5, veces = [2, 3, 5].includes(Number(req.body.insistir_veces)) ? Number(req.body.insistir_veces) : 3;
+  db.prepare('UPDATE notification_settings SET dias_anticipacion = ?, aviso_mismo_dia = ?, recordar_carga = ?, hora_carga = ?, insistir_cada = ?, insistir_veces = ?, todos_importantes = ? WHERE user_id = ?')
+    .run(d, req.body.mismo_dia ? 1 : 0, req.body.recordar_carga ? 1 : 0, h, cada, veces, req.body.todos_importantes ? 1 : 0, res.locals.user.id);
   res.redirect('/config');
 });
 router.post('/prueba', async (req, res) => {

@@ -47,7 +47,7 @@
     <div class="card-h"><h2>Próximos recordatorios</h2><a href="/agenda">Ver agenda</a></div>
     <% if (!recs.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('campana') %></span><p>No tenés nada agendado. Tocá <b>Hablar</b> y decí: «Recordame mañana a las 9 llamar al banco».</p><a class="btn sec sm" href="/agenda/nuevo">+ Nuevo recordatorio</a></div><% } %>
     <div class="list"><% recs.forEach(r => { %>
-      <a class="item" href="/agenda/<%= r.id %>/editar"><span class="av b"><%- icon(r.repetir !== 'no' ? 'repetir' : 'campana') %></span><span class="t"><b><%= r.titulo %></b><small><%= r.cuandoTxt %><%= r.lugar ? ' · ' + r.lugar : '' %></small></span><span class="v"><%- icon('der') %></span></a>
+      <a class="item <%= r.importante ? 'urgente' : '' %>" href="/agenda/<%= r.id %>/editar"><span class="av <%= r.importante ? 'tn4' : 'b' %>"><%- icon(r.repetir !== 'no' ? 'repetir' : 'campana') %></span><span class="t"><b><% if (r.importante) { %><span class="badge urg">URGENTE</span> <% } %><%= r.titulo %></b><small><%= r.cuandoTxt %><%= r.lugar ? ' · ' + r.lugar : '' %></small></span><span class="v"><%- icon('der') %></span></a>
     <% }) %></div>
   </section>
 

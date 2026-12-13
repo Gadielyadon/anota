@@ -32,6 +32,17 @@ app.post('/mp/webhook', async (req, res) => {
   try { await require('./services/plan').webhook(req); res.sendStatus(200); } catch (e) { console.error('Webhook Mercado Pago:', e.message); res.sendStatus(500); }
 });
 
+// Botones "Hecho" y "Posponer" de las notificaciones: llegan desde el service worker, sin token CSRF; se validan con un token propio del recordatorio.
+app.post('/agenda/accion', (req, res) => {
+  const rec = require('./services/recordatorios'), b = req.body || {};
+  const r = db.prepare('SELECT * FROM recordatorios WHERE id = ?').get(Number(b.id));
+  if (!r || !rec.tokenValido(r, b.token)) return res.sendStatus(404);
+  const occ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(b.occ || '') ? b.occ : null;
+  if (b.accion === 'hecho' && !r.hecho) rec.marcarHecho(db, r, occ);
+  else if (b.accion === 'posponer' && occ) rec.posponer(db, r, occ, 10);
+  res.sendStatus(204);
+});
+
 // CSRF simple: token por sesión, se valida en todo POST.
 app.use((req, res, next) => {
   req.session.csrf ||= crypto.randomBytes(24).toString('hex');

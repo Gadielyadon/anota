@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS mp_eventos (id INTEGER PRIMARY KEY, user_id INTEGER, 
 for (const c of ['recordar_carga INTEGER NOT NULL DEFAULT 1', 'hora_carga INTEGER NOT NULL DEFAULT 21', 'ultimo_empujon TEXT']) {
   try { db.exec('ALTER TABLE notification_settings ADD COLUMN ' + c); } catch (e) { /* ya existe */ }
 }
+// Recordatorios importantes: insisten hasta que se marcan como hechos. "Posponer" guarda la nueva hora y la ocurrencia.
+for (const c of ['importante INTEGER NOT NULL DEFAULT 0', 'pospuesto_hasta TEXT', 'pospuesto_occ TEXT']) {
+  try { db.exec('ALTER TABLE recordatorios ADD COLUMN ' + c); } catch (e) { /* ya existe */ }
+}
+for (const c of ['insistir_cada INTEGER NOT NULL DEFAULT 5', 'insistir_veces INTEGER NOT NULL DEFAULT 3', 'todos_importantes INTEGER NOT NULL DEFAULT 0']) {
+  try { db.exec('ALTER TABLE notification_settings ADD COLUMN ' + c); } catch (e) { /* ya existe */ }
+}
 // Plan: prueba gratis y suscripción con Mercado Pago. Fechas en ISO (UTC).
 for (const c of ["plan_estado TEXT NOT NULL DEFAULT 'prueba'", 'prueba_hasta TEXT', 'pagado_hasta TEXT', 'mp_preapproval_id TEXT', 'mp_init_point TEXT', 'mp_email TEXT', 'aviso_fin_prueba TEXT', 'regalo_hasta TEXT']) {
   try { db.exec('ALTER TABLE users ADD COLUMN ' + c); } catch (e) { /* ya existe */ }

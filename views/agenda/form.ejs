@@ -10,6 +10,7 @@
   <fieldset><legend class="h-ic"><%- icon('campana') %>¿Cuándo te avisamos?</legend><div class="checks">
     <% OPC.forEach(([m, t]) => { %><label class="check"><input type="checkbox" name="avisos" value="<%= m %>" <%= (r.avisos || []).map(Number).includes(m) ? 'checked' : '' %>><span><%= t %></span></label><% }) %>
   </div></fieldset>
+  <label class="switch urgente-sw"><span><b class="h-ic"><%- icon('campana') %>Importante</b><br><small class="muted" style="font-weight:500">El aviso llega en rojo como URGENTE y se repite hasta que lo marques como hecho</small></span><input type="checkbox" name="importante" value="1" <%= r.importante ? 'checked' : '' %>></label>
   <label class="field"><span class="h-ic"><%- icon('repetir') %>Repetir</span><select name="repetir"><% REP.forEach(([v, t]) => { %><option value="<%= v %>" <%= r.repetir === v ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
   <label class="field">Nota <small>Opcional</small><textarea name="nota" maxlength="500" placeholder="Llevar DNI, recibo de sueldo…"><%= r.nota || '' %></textarea></label>
   <button class="btn"><%- icon('check') %><%= r.id ? 'Guardar cambios' : 'Agendar' %></button>

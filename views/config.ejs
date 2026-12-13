@@ -24,6 +24,11 @@
       <label class="field">Avisos de pagos por vencer
         <select name="dias"><% [0,1,2,3,5,7].forEach(d => { %><option value="<%= d %>" <%= ns.dias_anticipacion === d ? 'selected' : '' %>><%= d === 0 ? 'Solo el día del vencimiento' : d + (d === 1 ? ' día antes' : ' días antes') %></option><% }) %></select></label>
       <label class="switch">Avisarme también el mismo día<input type="checkbox" name="mismo_dia" value="1" <%= ns.aviso_mismo_dia ? 'checked' : '' %>></label>
+      <p class="sec-t" style="margin:6px 0 0">Recordatorios importantes</p>
+      <div class="row2"><label class="field">Insistir cada<select name="insistir_cada"><% [5,10,15].forEach(m => { %><option value="<%= m %>" <%= (ns.insistir_cada || 5) === m ? 'selected' : '' %>><%= m %> minutos</option><% }) %></select></label>
+      <label class="field">Hasta<select name="insistir_veces"><% [2,3,5].forEach(v => { %><option value="<%= v %>" <%= (ns.insistir_veces || 3) === v ? 'selected' : '' %>><%= v %> veces más</option><% }) %></select></label></div>
+      <label class="switch"><span>Que todos mis recordatorios sean importantes<br><small class="muted" style="font-weight:500">Para los muy olvidadizos: todos llegan como URGENTE e insisten</small></span><input type="checkbox" name="todos_importantes" value="1" <%= ns.todos_importantes ? 'checked' : '' %>></label>
+      <p class="sec-t" style="margin:6px 0 0">Carga diaria</p>
       <label class="switch"><span>Recordarme cargar los gastos<br><small class="muted" style="font-weight:500">Solo si ese día no cargaste nada</small></span><input type="checkbox" name="recordar_carga" value="1" <%= ns.recordar_carga !== 0 ? 'checked' : '' %>></label>
       <label class="field">¿A qué hora?<select name="hora_carga"><% [12,13,18,19,20,21,22,23].forEach(h => { %><option value="<%= h %>" <%= (ns.hora_carga || 21) === h ? 'selected' : '' %>><%= h %>:00 hs</option><% }) %></select></label>
       <button class="btn sec">Guardar avisos</button>

@@ -43,6 +43,8 @@ const A = [
     'Tocá Hablar y decí, por ejemplo: «Recordame mañana a las 9 llamar al banco».', 'O entrá a Agenda y tocá «Nuevo a mano».', 'Elegí fecha, hora (o dejala vacía para todo el día) y cuándo querés el aviso.', 'Si se repite, elegí «Todas las semanas» o «Todos los meses».'], ['Ir a la agenda', '/agenda']],
   ['recordatorio-avisos', 'general', 'Cómo me avisa la app de un recordatorio', 'aviso avisos avisar antes horas dia notificacion recordatorio llega suena', [
     'En cada recordatorio elegí cuándo te avisamos: a la hora, 30 minutos, 1 hora, 2 horas, 1 día antes… podés marcar varios.', 'Por voz: «avisame dos horas antes» o «avisame un día antes».', 'Para que lleguen, activá los avisos en este dispositivo desde Agenda o desde Más.', 'En iPhone, primero instalá la app en la pantalla de inicio.'], ['Ir a la agenda', '/agenda']],
+  ['recordatorio-importante', 'general', 'Recordatorios importantes (urgentes)', 'importante urgente insistir insiste rojo no olvidar repetir aviso posponer hecho', [
+    'Al crear el recordatorio activá «Importante», o decí «es importante» o «no me dejes olvidar».', 'El aviso llega como 🔴 URGENTE y, si no lo marcás como hecho, se repite cada 5 minutos (hasta 3 veces).', 'Desde la notificación podés tocar «Hecho» o «Posponer 10 min» sin abrir la app (en iPhone, abrís la app y tocás Hecho).', 'En Más > Avisos elegís cada cuánto insiste, cuántas veces, o que todos sean importantes.'], ['Ir a la agenda', '/agenda']],
   ['recordatorio-hecho', 'general', 'Cómo marco un recordatorio como hecho', 'hecho listo terminado completar marcar borrar recordatorio repetido', [
     'En la Agenda tocá «Hecho» en el recordatorio.', 'Si se repite (por ejemplo todos los martes), pasa solo a la próxima fecha.', 'Si te equivocaste, abrí «Hechos recientemente» y tocá «Deshacer».', 'Para eliminarlo, tocá el tachito.'], ['Ir a la agenda', '/agenda']],
   ['notificaciones', 'general', 'Cómo activo las notificaciones', 'notificacion notificaciones aviso avisos alerta alertas vencimiento push activar', [
@@ -68,7 +70,7 @@ function buscar(q, mods) {
 }
 const PANTALLAS = { '/': ['voz-como', 'recordatorio-nuevo', 'cargar-gasto', 'instalar'], '/nuevo': ['cargar-gasto', 'categorias', 'voz-como'], '/gastos': ['cargar-gasto', 'editar-mov', 'ver-mes', 'voz-como'],
   '/gastos/pagos': ['compra-cuotas', 'gasto-fijo', 'pagos-mes'], '/gastos/prestamos': ['prestamo-nuevo', 'cuota-pagar'], '/gastos/graficos': ['graficos-gastos'],
-  '/agenda': ['recordatorio-nuevo', 'recordatorio-avisos', 'recordatorio-hecho', 'notificaciones'], '/guia': ['voz-frases', 'voz-mal', 'voz-microfono'],
+  '/agenda': ['recordatorio-nuevo', 'recordatorio-importante', 'recordatorio-avisos', 'recordatorio-hecho', 'notificaciones'], '/guia': ['voz-frases', 'voz-mal', 'voz-microfono'],
   '/config': ['notificaciones', 'empujon', 'plan-suscribirme', 'password'], '/gastos/presupuestos': ['presupuesto'], '/suscripcion': ['plan-suscribirme', 'plan-cancelar'] };
 function sugeridas(path, mods) {
   const clave = Object.keys(PANTALLAS).filter((k) => path === k || (k !== '/' && path.startsWith(k + '/'))).sort((a, b) => b.length - a.length)[0] || '/';

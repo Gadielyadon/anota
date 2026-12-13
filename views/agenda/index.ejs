@@ -27,9 +27,9 @@
   <% g.items.forEach(i => { if (i.clase === 'pago') { %>
     <div class="item <%= i.atrasado ? 'atrasado' : '' %>"><%- catIcon(/préstamo/i.test(i.tipo) ? 'Préstamos' : /cuota/i.test(i.tipo) ? 'Compras en cuotas' : 'Gastos fijos') %><span class="t"><b><%= i.titulo %></b><small><%= i.tipo %> · vence <%= fecha(i.fecha) %></small></span><span class="v"><%= money(i.monto) %><small><a href="/gastos/pagos">Ver pagos</a></small></span></div>
   <% } else { %>
-    <div class="item con-acts <%= i.atrasado ? 'atrasado' : '' %>">
+    <div class="item con-acts <%= i.atrasado ? 'atrasado' : '' %> <%= i.importante ? 'urgente' : '' %>">
       <span class="fecha-b"><b><% if (i.hora) { %><%= i.hora %><% } else { %><%- icon('sol') %><% } %></b><small><%= i.hora ? 'hs' : 'todo el día' %></small></span>
-      <a class="t" href="/agenda/<%= i.id %>/editar" style="color:inherit"><b><%= i.titulo %></b><small class="meta-l"><% if (i.atrasado) { %><span><%= fecha(i.fecha) %></span><% } %><% if (i.lugar) { %><span><%- icon('lugar') %><%= i.lugar %></span><% } %><% if (i.repetir !== 'no') { %><span><%- icon('repetir') %></span><% } %><span><%- icon('campana') %><%= avisosDe(i).map(etiquetaAviso).join(', ') %></span></small></a>
+      <a class="t" href="/agenda/<%= i.id %>/editar" style="color:inherit"><b><% if (i.importante) { %><span class="badge urg">URGENTE</span> <% } %><%= i.titulo %></b><small class="meta-l"><% if (i.atrasado) { %><span><%= fecha(i.fecha) %></span><% } %><% if (i.lugar) { %><span><%- icon('lugar') %><%= i.lugar %></span><% } %><% if (i.repetir !== 'no') { %><span><%- icon('repetir') %></span><% } %><span><%- icon('campana') %><%= avisosDe(i).map(etiquetaAviso).join(', ') %></span></small></a>
       <span class="v"></span>
       <span class="acts"><form method="post" action="/agenda/<%= i.id %>/hecho"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn ok"><%- icon('check') %>Hecho</button></form>
         <form method="post" action="/agenda/<%= i.id %>/borrar" data-confirmar="¿Borrar este recordatorio?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span>

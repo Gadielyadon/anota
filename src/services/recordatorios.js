@@ -1,4 +1,5 @@
 // Agenda: próximas ocurrencias de cada recordatorio y textos de los avisos.
+const crypto = require('crypto');
 const { ahoraLocal, epoch, sumarMin, sumarMeses, fechaLarga } = require('../lib/tiempo');
 
 const OPCIONES_AVISO = [[0, 'A la hora'], [15, '15 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [180, '3 horas antes'], [1440, '1 día antes'], [2880, '2 días antes']];
@@ -35,9 +36,15 @@ function faltaTxt(min) {
   if (min < 1440) { const h = Math.round(min / 60); return h === 1 ? 'En 1 hora' : `En ${h} horas`; }
   const d = Math.round(min / 1440); return d === 1 ? 'Mañana' : `En ${d} días`;
 }
-function payload(r, occ, minutosFaltan, ms = Date.now()) {
+// Token para los botones "Hecho" y "Posponer" de la notificación (se usan sin abrir la app).
+const token = (r) => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'anota').update(`rec:${r.id}:${r.user_id}`).digest('hex').slice(0, 32);
+const tokenValido = (r, t) => typeof t === 'string' && t.length === 32 && crypto.timingSafeEqual(Buffer.from(token(r)), Buffer.from(t));
+// opc.urgente: título "URGENTE" en rojo; opc.insistencia: número de reintento (0 = vuelve después de posponer).
+function payload(r, occ, minutosFaltan, ms = Date.now(), opc = {}) {
   const c = cuando(r, occ, ahoraLocal(ms).slice(0, 10));
-  return { titulo: r.titulo, cuerpo: [minutosFaltan < 1440 ? faltaTxt(minutosFaltan) : null, c, r.lugar].filter(Boolean).join(' · '), url: '/agenda', tag: `rec-${r.id}-${occ}` };
+  const pre = opc.insistencia > 0 ? 'Todavía no lo marcaste como hecho' : opc.insistencia === 0 ? 'Te lo recordamos de nuevo' : minutosFaltan < 1440 ? faltaTxt(minutosFaltan) : null;
+  return { titulo: (opc.urgente ? '🔴 URGENTE · ' : '') + r.titulo, cuerpo: [pre, c, r.lugar].filter(Boolean).join(' · '), url: '/agenda', tag: `rec-${r.id}-${occ}`,
+    urgente: !!opc.urgente, acciones: true, id: r.id, occ, token: token(r) };
 }
 
 // Lista para la pantalla: pendientes con su próxima fecha, ordenados.
@@ -49,4 +56,15 @@ function pendientes(db, uid, ahora = ahoraLocal()) {
     return { ...r, occ, fecha: occ.slice(0, 10), hora: r.todo_el_dia ? '' : occ.slice(11, 16), atrasado: occ.slice(0, 10) < hoy, paso: occ < ahora, cuandoTxt: cuando(r, occ, hoy) };
   }).sort((a, b) => a.occ.localeCompare(b.occ));
 }
-module.exports = { OPCIONES_AVISO, REPETIR, avisosDe, proxima, siguienteDespues, etiquetaAviso, payload, pendientes, cuando, faltaTxt };
+// Marcar como hecho: si se repite, pasa a la próxima fecha; si no, queda hecho. También corta la insistencia.
+function marcarHecho(db, r, occ) {
+  if (r.repetir === 'no') db.prepare('UPDATE recordatorios SET hecho = 1, pospuesto_hasta = NULL, pospuesto_occ = NULL WHERE id = ?').run(r.id);
+  else {
+    const ahora = ahoraLocal(), actual = occ || proxima(r, r.fecha_hora < ahora ? ahora.slice(0, 10) + 'T00:00' : r.fecha_hora);
+    db.prepare('UPDATE recordatorios SET fecha_hora = ?, pospuesto_hasta = NULL, pospuesto_occ = NULL WHERE id = ?').run(siguienteDespues(r, actual), r.id);
+  }
+}
+function posponer(db, r, occ, minutos = 10) {
+  db.prepare('UPDATE recordatorios SET pospuesto_hasta = ?, pospuesto_occ = ? WHERE id = ?').run(sumarMin(ahoraLocal(), minutos), occ, r.id);
+}
+module.exports = { marcarHecho, posponer, token, tokenValido, OPCIONES_AVISO, REPETIR, avisosDe, proxima, siguienteDespues, etiquetaAviso, payload, pendientes, cuando, faltaTxt };

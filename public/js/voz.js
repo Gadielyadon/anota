@@ -112,7 +112,8 @@
           + `<div class="row2">${campo('Fecha', 'fecha', r.fecha || '', 'type="date"', !r.fecha)}${campo('Hora', 'hora', r.hora || '', 'type="time"', false, r.hora ? '' : 'Vacío = todo el día')}</div>`
           + campo('Lugar', 'lugar', r.lugar || '', 'maxlength="120"', false, 'Opcional')
           + `<fieldset><legend class="h-ic">${ic('campana')}¿Cuándo te avisamos?</legend><div class="checks">${AVISOS.map(([m, t]) => `<label class="check"><input type="checkbox" name="avisos" value="${m}" ${(r.avisos || []).includes(m) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`
-          + `<label class="field"><span class="h-ic">${ic('repetir')}Repetir</span><select name="repetir">${opciones(REPETIR, r.repetir || 'no')}</select></label>`;
+          + `<label class="field"><span class="h-ic">${ic('repetir')}Repetir</span><select name="repetir">${opciones(REPETIR, r.repetir || 'no')}</select></label>`
+          + `<label class="switch urgente-sw"><span><b class="h-ic">${ic('campana')}Importante</b><br><small class="muted">Aviso en rojo que insiste hasta que lo marques como hecho</small></span><input type="checkbox" name="importante" value="1" ${r.importante ? 'checked' : ''}></label>`;
       case 'prestamo':
         return campo('Nombre', 'nombre', r.titulo || 'Préstamo', 'maxlength="80"')
           + `<div class="row2">${campo('Valor de la cuota', 'cuota', fmt(r.valorCuota), 'inputmode="decimal" autocomplete="off"', !r.valorCuota)}${campo('Cantidad de cuotas', 'plazo', r.cuotas || '', 'type="number" min="1" max="360"', !r.cuotas)}</div>`
@@ -139,7 +140,7 @@
       case 'gasto': return `Gasto ${m} · ${r.categoria}${r.fecha && r.fecha !== datos.hoy ? ' · ' + fechaTxt(r.fecha) : ''}`;
       case 'ingreso': return `Ingreso ${m} · ${r.categoria}`;
       case 'ahorro': return `Ahorro ${m}`;
-      case 'recordatorio': return `${r.titulo || 'Recordatorio'}${r.fecha ? ' · ' + fechaTxt(r.fecha) : ''}${r.hora ? ' · ' + r.hora + ' hs' : ''}`;
+      case 'recordatorio': return `${r.importante ? 'URGENTE · ' : ''}${r.titulo || 'Recordatorio'}${r.fecha ? ' · ' + fechaTxt(r.fecha) : ''}${r.hora ? ' · ' + r.hora + ' hs' : ''}`;
       case 'prestamo': return `${r.titulo || 'Préstamo'}${r.cuotas ? ' · ' + r.cuotas + ' cuotas' : ''}${r.valorCuota ? ' de $' + fmt(r.valorCuota) : ''}`;
       case 'cuotas': return `${r.titulo || 'Compra'} · ${m}${r.cuotas ? ' en ' + r.cuotas + ' cuotas' : ''}`;
       case 'presupuesto': return `Presupuesto${r.categoria ? ' de ' + r.categoria : ''}${m ? ' · máximo ' + m + ' por mes' : ''}`;
@@ -162,6 +163,7 @@
     if (f.elements.inicio) R.fecha = v('inicio');
     if (f.elements.primera) R.fecha = v('primera');
     if (f.elements.dia) R.dia = Number(v('dia')) || null;
+    if (f.elements.importante) R.importante = f.elements.importante.checked;
     if (f.querySelector('[name=avisos]')) R.avisos = [...f.querySelectorAll('[name=avisos]:checked')].map((x) => Number(x.value));
   }
   function confirmar() {
@@ -209,6 +211,7 @@
         if (!R.fecha) return err('Elegí la fecha del recordatorio.');
         action = '/agenda';
         campos = { titulo: R.titulo, fecha: R.fecha, hora: R.hora || '', lugar: R.lugar || '', repetir: R.repetir || 'no', volver: 'voz', avisos: R.avisos || [] };
+        if (R.importante) campos.importante = '1';
         break;
       case 'prestamo':
         if (!R.valorCuota) return err('Falta el valor de la cuota.');

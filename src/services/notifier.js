@@ -57,14 +57,37 @@ async function enviarRecordatorios(ms = Date.now()) {
     const lista = db.prepare('SELECT * FROM recordatorios WHERE user_id = ? AND hecho = 0').all(uid);
     if (!lista.length) continue;
     const subs = db.prepare('SELECT * FROM push_subscriptions WHERE user_id = ?').all(uid);
+    const aj = db.prepare('SELECT insistir_cada, insistir_veces, todos_importantes FROM notification_settings WHERE user_id = ?').get(uid) || {};
+    const cada = [5, 10, 15].includes(aj.insistir_cada) ? aj.insistir_cada : 5, veces = [2, 3, 5].includes(aj.insistir_veces) ? aj.insistir_veces : 3;
+    const mandar = async (r, clave, m, occ, datos) => {
+      if (!marcar.run(r.id, clave, m).changes) return;
+      const ok = (await Promise.all(subs.map((s) => enviar(s, datos)))).some(Boolean);
+      if (ok) enviados++; else desmarcar.run(r.id, clave, m);
+    };
     for (const r of lista) {
+      const urgente = !!(r.importante || aj.todos_importantes);
+      // 1) Avisos elegidos (1 día antes, 2 horas antes, a la hora...). Los importantes siempre avisan también a la hora.
       const occ = rec.proxima(r, desde), t = epoch(occ);
-      for (const m of rec.avisosDe(r)) {
+      const avisos = rec.avisosDe(r);
+      if (urgente && !avisos.includes(0)) avisos.push(0);
+      for (const m of avisos) {
         const momento = t - m * 60000;
         if (ms < momento || ms - momento > MARGEN) continue;
-        if (!marcar.run(r.id, occ, m).changes) continue;
-        const ok = (await Promise.all(subs.map((s) => enviar(s, rec.payload(r, occ, Math.max(0, Math.round((t - ms) / 60000)), ms))))).some(Boolean);
-        if (ok) enviados++; else desmarcar.run(r.id, occ, m);
+        await mandar(r, occ, m, occ, rec.payload(r, occ, Math.max(0, Math.round((t - ms) / 60000)), ms, { urgente }));
+      }
+      // 2) Insistencia: si ya pasó la hora (o terminó un "posponer") y no lo marcó como hecho, se repite cada X minutos.
+      let base = null, clave = null, desdeK = 1, occI = null;
+      if (r.pospuesto_hasta && r.pospuesto_occ && rec.proxima(r, r.pospuesto_occ) === r.pospuesto_occ) {
+        occI = r.pospuesto_occ; base = epoch(r.pospuesto_hasta); clave = occI + '|P' + r.pospuesto_hasta; desdeK = 0;
+      } else if (urgente) {
+        occI = rec.proxima(r, sumarMin(ahora, -(cada * veces + 15)));
+        if (occI <= ahora) { base = epoch(occI); clave = occI; }
+      }
+      if (base == null) continue;
+      for (let k = desdeK; k <= (urgente ? veces : 0); k++) {
+        const momento = base + k * cada * 60000;
+        if (ms < momento || ms - momento > MARGEN) continue;
+        await mandar(r, clave, -1 - k, occI, rec.payload(r, occI, 0, ms, { urgente, insistencia: k }));
       }
     }
   }

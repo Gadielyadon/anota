@@ -560,3 +560,11 @@ legend.h-ic{display:flex}
 
 .stats.dos{grid-template-columns:1fr 1fr!important}
 .stats.dos .stat b{font-size:1rem}
+
+/* Recordatorios importantes */
+.badge.urg{background:var(--bad);color:#fff;font-size:.66rem;letter-spacing:.04em;padding:2px 7px;vertical-align:2px}
+.item.urgente{box-shadow:inset 3px 0 0 var(--bad);padding-left:10px;border-radius:4px}
+.item.urgente .fecha-b{background:var(--bad-soft);color:var(--bad)}
+.urgente-sw{padding:12px 14px;border-radius:16px;background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.urgente-sw b{color:var(--bad)}
+.urgente-sw b .ico{color:var(--bad)}

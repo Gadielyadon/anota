@@ -15,7 +15,7 @@ function leer(b) {
   const avisos = [...new Set([].concat(b.avisos || []).map(Number).filter((n) => VALIDOS.has(n)))].sort((a, c) => c - a);
   return { titulo, f: FECHA.test(b.fecha || '') ? b.fecha : '', hora, avisos,
     lugar: String(b.lugar || '').trim().slice(0, 120) || null, nota: String(b.nota || '').trim().slice(0, 500) || null,
-    repetir: rec.REPETIR.some((r) => r[0] === b.repetir) ? b.repetir : 'no' };
+    repetir: rec.REPETIR.some((r) => r[0] === b.repetir) ? b.repetir : 'no', importante: b.importante ? 1 : 0 };
 }
 const error = (d) => (!d.titulo ? 'Escribí qué tenés que hacer.' : !d.f ? 'Elegí la fecha.' : null);
 // Sin hora = todo el día: se guarda a las 09:00 para que los avisos tengan un horario.
@@ -48,14 +48,14 @@ router.get('/', (req, res) => {
 });
 router.get('/nuevo', (req, res) => {
   const f = FECHA.test(req.query.fecha || '') ? req.query.fecha : ahoraLocal().slice(0, 10);
-  form(res, { r: { titulo: '', fecha: f, hora: '', lugar: '', nota: '', repetir: 'no', avisos: [1440, 60] } });
+  form(res, { r: { titulo: '', fecha: f, hora: '', lugar: '', nota: '', repetir: 'no', avisos: [1440, 60], importante: 0 } });
 });
 router.post('/', (req, res) => {
   const d = leer(req.body), e = error(d);
   if (e) return res.status(400), form(res, { r: { ...d, fecha: d.f }, error: e });
   const g = guardable(d);
-  db.prepare('INSERT INTO recordatorios (user_id, titulo, lugar, nota, fecha_hora, todo_el_dia, avisos, repetir) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(res.locals.user.id, g.titulo, g.lugar, g.nota, g.fh, g.todo, g.av, g.repetir);
+  db.prepare('INSERT INTO recordatorios (user_id, titulo, lugar, nota, fecha_hora, todo_el_dia, avisos, repetir, importante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(res.locals.user.id, g.titulo, g.lugar, g.nota, g.fh, g.todo, g.av, g.repetir, g.importante);
   res.redirect('/agenda?ok=' + (req.body.volver === 'voz' ? 'voz' : '1'));
 });
 const propio = (req) => db.prepare('SELECT * FROM recordatorios WHERE id = ? AND user_id = ?').get(req.params.id, req.res.locals.user.id);
@@ -70,8 +70,8 @@ router.post('/:id', (req, res, next) => {
   const d = leer(req.body), e = error(d);
   if (e) return res.status(400), form(res, { r: { ...d, id: r.id, fecha: d.f }, error: e });
   const g = guardable(d);
-  db.prepare('UPDATE recordatorios SET titulo = ?, lugar = ?, nota = ?, fecha_hora = ?, todo_el_dia = ?, avisos = ?, repetir = ?, hecho = 0 WHERE id = ?')
-    .run(g.titulo, g.lugar, g.nota, g.fh, g.todo, g.av, g.repetir, r.id);
+  db.prepare('UPDATE recordatorios SET titulo = ?, lugar = ?, nota = ?, fecha_hora = ?, todo_el_dia = ?, avisos = ?, repetir = ?, importante = ?, hecho = 0, pospuesto_hasta = NULL, pospuesto_occ = NULL WHERE id = ?')
+    .run(g.titulo, g.lugar, g.nota, g.fh, g.todo, g.av, g.repetir, g.importante, r.id);
   res.redirect('/agenda');
 });
 // Marcar como hecho: si se repite, pasa a la próxima fecha; si no, queda en "Hechos". Volver a tocarlo lo reactiva.
@@ -79,11 +79,7 @@ router.post('/:id/hecho', (req, res) => {
   const r = propio(req);
   if (r) {
     if (r.hecho) db.prepare('UPDATE recordatorios SET hecho = 0 WHERE id = ?').run(r.id);
-    else if (r.repetir === 'no') db.prepare('UPDATE recordatorios SET hecho = 1 WHERE id = ?').run(r.id);
-    else {
-      const ahora = ahoraLocal(), actual = rec.proxima(r, r.fecha_hora < ahora ? ahora.slice(0, 10) + 'T00:00' : r.fecha_hora);
-      db.prepare('UPDATE recordatorios SET fecha_hora = ? WHERE id = ?').run(rec.siguienteDespues(r, actual), r.id);
-    }
+    else rec.marcarHecho(db, r);
   }
   res.redirect('/agenda');
 });

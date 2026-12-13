@@ -201,11 +201,12 @@
     return null;
   }
   // Lo que queda del texto original (sin montos, fechas ni palabras de comando), en fragmentos.
-  function sobrante(T, extraQuitar) {
+  // soloExtra: para títulos de recordatorios no se sacan verbos como "pagar" o "comprar", que son parte de lo que hay que hacer.
+  function sobrante(T, extraQuitar, soloExtra) {
     const frag = T.o.join('').split(/\u0000+/).map((f) => {
       let ws = f.trim().split(/\s+/).filter(Boolean);
       const nw = (w) => normal(w);
-      ws = ws.filter((w) => !COMANDOS.has(nw(w)) && !(extraQuitar || []).includes(nw(w)));
+      ws = ws.filter((w) => !(soloExtra ? false : COMANDOS.has(nw(w))) && !(extraQuitar || []).includes(nw(w)));
       while (ws.length && STOP.has(nw(ws[0]))) ws.shift();
       while (ws.length && STOP.has(nw(ws[ws.length - 1]))) ws.pop();
       return ws.join(' ');
@@ -218,7 +219,7 @@
     const op = opciones || {};
     const hoy = op.hoy || new Date().toISOString().slice(0, 10);
     const original = String(texto || '').trim().replace(/\s+/g, ' ');
-    const r = { texto: original, tipo: null, monto: null, categoria: null, descripcion: '', fecha: null, hora: null, avisos: [], titulo: '', cuotas: null, valorCuota: null, dia: null, meta: null, repetir: 'no' };
+    const r = { importante: false, texto: original, tipo: null, monto: null, categoria: null, descripcion: '', fecha: null, hora: null, avisos: [], titulo: '', cuotas: null, valorCuota: null, dia: null, meta: null, repetir: 'no' };
     if (!original) return r;
     const T = crearTexto(original), N = str(T);
     const tiene = (re) => re.test(N);
@@ -247,6 +248,10 @@
     const futuro = r.tipo === 'recordatorio' || r.tipo === 'prestamo' || r.tipo === 'cuotas' || r.tipo === 'fijo';
 
     if (r.tipo === 'recordatorio' || tiene(/\bantes\b/)) r.avisos = extraerAvisos(T);
+    // "es importante", "urgente", "no me dejes olvidar", "sí o sí": recordatorio que insiste.
+    if (r.tipo === 'recordatorio' || r.tipo === null) {
+      quitar(T, /\b(?:(?:y\s+)?(?:es|que\s+es|esto\s+es)\s+)?(?:muy\s+)?(?:importante|urgente)\b|\bno\s+me\s+dejes\s+olvidar\b|\bsi\s+o\s+si\b|\bsin\s+falta\b/, () => { r.importante = true; });
+    }
     // Repetición del recordatorio
     if (r.tipo === 'recordatorio') {
       quitar(T, /\b(?:todos\s+los\s+dias|cada\s+dia|diariamente|a\s+diario)\b/, () => { r.repetir = 'diario'; });
@@ -301,7 +306,7 @@
       quitar(T, /\b(?:tengo|tenemos)\s+que\b/);
       quitar(T, /\b(?:tengo|tenemos|hay)\b(?:\s+(?:un|una))?/);
       quitar(T, /\b(?:y\s+)?(?:que\s+)?(?:me\s+)?avis\w*\b/);
-      r.titulo = cap(sobrante(T, ['recordatorio', 'nuevo'])).replace(/^(De|Que|El|La)\s+/, '');
+      r.titulo = cap(sobrante(T, ['recordatorio', 'recordame', 'recorda', 'avisame', 'agendame', 'anotame'], true)).replace(/^(De|Que|El|La)\s+/, '');
       if (!r.titulo) r.titulo = 'Recordatorio';
       if (!r.fecha) r.fecha = r.hora ? hoy : null;
       if (!r.avisos.length) r.avisos = r.relativo != null && r.relativo <= 60 ? [0] : r.hora ? [60] : [0];
