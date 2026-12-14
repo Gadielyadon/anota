@@ -6,7 +6,7 @@
   <strong class="big"><%= hoyN %> <%= hoyN === 1 ? 'cosa' : 'cosas' %></strong>
   <p class="et small"><%= total %> <%= total === 1 ? 'recordatorio pendiente' : 'recordatorios pendientes' %> en total</p>
 </section>
-<div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn" data-voz data-voz-ej="El lunes a las 10 tengo turno con el médico, avisame 2 horas antes"><%- icon('mic') %>Hablar</button><a class="btn sec" href="/agenda/nuevo"><%- icon('mas') %>A mano</a></div>
+<div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn" data-voz data-voz-tipo="recordatorio"><%- icon('mic') %>Hablar</button><a class="btn sec" href="/agenda/nuevo"><%- icon('mas') %>A mano</a></div>
 <% if (push) { %>
 <section class="card" id="push-caja" hidden style="margin-bottom:14px">
   <div class="card-h" style="margin-bottom:6px"><h2 class="h-ic"><%- icon('campana') %>Activá los avisos</h2></div>

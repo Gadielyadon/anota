@@ -1,6 +1,6 @@
 <%- include('../partials/head', { titulo: 'Préstamos' }) %>
 <%- include('../partials/tabs') %>
-<div class="btn-row" style="margin-bottom:14px"><a class="btn" href="/gastos/prestamos/nuevo"><%- icon('mas') %>Agregar préstamo</a><button type="button" class="btn sec" data-voz data-voz-ej="Cargá un préstamo de 500 mil en 12 cuotas"><%- icon('mic') %>Decirlo con la voz</button></div>
+<div class="btn-row" style="margin-bottom:14px"><a class="btn" href="/gastos/prestamos/nuevo"><%- icon('mas') %>Agregar préstamo</a><button type="button" class="btn sec" data-voz data-voz-tipo="prestamo"><%- icon('mic') %>Decirlo con la voz</button></div>
 <section class="card">
   <div class="card-h"><h2>Tus préstamos</h2></div>
   <% if (!lista.length) { %><div class="vacio"><span class="vacio-ic"><%- icon('banco') %></span><p>Todavía no cargaste préstamos. Con uno cargado ves el cronograma completo y qué cuota vence.</p></div><% } %>

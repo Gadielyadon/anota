@@ -35,7 +35,7 @@
     ['Impuestos', 'impuesto impuestos abl monotributo afip arba arca rentas municipal tasa'],
     ['Salud', 'farmacia medico remedio remedios medicamentos dentista odontologo prepaga obra social analisis kinesiologo psicologo consulta clinica'],
     ['Gym', 'gimnasio gym crossfit pilates yoga natacion'],
-    ['Peluquería', 'peluqueria peluquero corte barberia barbero manicura unas'],
+    ['Peluquería', 'peluqueria peluquero corte barberia barbero manicura'],
     ['Ropa', 'ropa zapatillas remera remeras pantalon jean campera buzo zapatos medias vestido camisa'],
     ['Celular', 'celular recarga carga chip personal claro movistar'],
     ['Streaming', 'netflix spotify disney hbo max prime youtube paramount streaming'],
@@ -336,5 +336,29 @@
     if ((r.tipo === 'gasto' || r.tipo === 'ingreso' || r.tipo === 'ahorro') && !r.fecha) r.fecha = hoy;
     return r;
   }
-  return { interpretar, normal };
+  // ---------- Respuestas sueltas del asistente (una pregunta por vez) ----------
+  const monto = (t) => { const g = extraerNumeros(crearTexto(t)).filter((x) => !x.soloUn).sort((a, b) => b.v - a.v)[0]; return g ? Math.round(g.v * 100) / 100 : null; };
+  const entero = (t) => { const g = extraerNumeros(crearTexto(t))[0]; return g && Number.isInteger(g.v) && g.v > 0 ? g.v : null; };
+  function fecha(t, hoy, futuro = true) {
+    const f = extraerFecha(crearTexto(t), hoy, futuro);
+    if (f.fecha) return f;
+    const n = extraerNumeros(crearTexto(t))[0]; // "el 17" dicho solo como "17"
+    if (n && Number.isInteger(n.v) && n.v >= 1 && n.v <= 31) return { fecha: fechaDeDia(hoy, n.v, null, null, futuro), dia: n.v };
+    return { fecha: null, dia: null };
+  }
+  function hora(t) {
+    const h = extraerHora(crearTexto(t));
+    return h || extraerHora(crearTexto('a las ' + t)); // "10", "5 y media", "8 de la noche"
+  }
+  function categoria(t, tipo) {
+    const pal = normal(t).split(/[^a-z0-9]+/).filter(Boolean);
+    return { categoria: buscarCategoria(pal, tipo === 'ingreso' ? CAT_INGRESO : CAT_GASTO), descripcion: cap(sobrante(crearTexto(t))) };
+  }
+  const TIPOS_PAL = [['fijo', /\b(gasto\s+fijo|fijo|todos\s+los\s+meses|mensual)\b/], ['cuotas', /\b(en\s+cuotas|cuotas)\b/], ['prestamo', /\b(prestamo|credito)\b/],
+    ['presupuesto', /\b(presupuesto|tope|limite|maximo)\b/], ['recordatorio', /\b(recordatorio|recordar|recordame|turno|reunion|cita|evento|agenda|agendar|tarea|cumple\w*)\b/],
+    ['ahorro', /\b(ahorro|ahorrar|ahorre|meta)\b/], ['ingreso', /\b(ingreso|cobre|cobro|cobrar|sueldo|me\s+pagaron|venta)\b/], ['gasto', /\b(gasto|gaste|gastar|pague|compra|compre)\b/]];
+  const tipo = (t) => { const n = normal(t); const x = TIPOS_PAL.find(([, re]) => re.test(n)); return x ? x[0] : null; };
+  const siNo = (t) => { const n = normal(t); if (/\b(si|dale|obvio|claro|importante|urgente|re)\b/.test(n)) return true; if (/\b(no|nah|nada)\b/.test(n)) return false; return null; };
+  const limpiar = (t) => cap(sobrante(crearTexto(t), ['recordatorio', 'recordame', 'avisame'], true));
+  return { interpretar, normal, monto, entero, fecha, hora, categoria, tipo, siNo, limpiar };
 });
