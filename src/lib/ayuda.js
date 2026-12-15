@@ -39,6 +39,8 @@ const A = [
     'Entrá a Gastos > Presupuestos.', 'Elegí la categoría y cuánto querés gastar como máximo por mes.', 'O decilo con la voz: «Quiero gastar como máximo 100 mil en delivery».', 'Te avisamos cuando llegues al 80% y si te pasás.'], ['Ir a presupuestos', '/gastos/presupuestos']],
   ['empujon', 'general', 'Cómo funciona el recordatorio diario', 'recordatorio diario noche aviso cargar gastos olvido todos los dias hora', [
     'Si un día no cargaste ningún movimiento, a la noche te preguntamos «¿Gastaste algo hoy?».', 'Tocás el aviso y se abre directo el micrófono.', 'Lo activás, lo apagás o cambiás la hora en Más > Avisos.'], E.conf],
+  ['agenda-calendario', 'general', 'Cómo veo mis recordatorios en un calendario', 'calendario mes dia dias ver vista lista semana mensual agenda puntos', [
+    'En Agenda, arriba, tocá «Calendario» (o «Lista» para volver). La app recuerda cuál elegiste.', 'Los días con puntitos tienen algo: violeta es un recordatorio, rojo es urgente, naranja es un vencimiento de pago y gris es algo ya hecho.', 'Tocá un día para ver lo que tenés. Desde ahí podés tocar «Agregar este día» o «Hablar», y la fecha ya queda puesta.', 'Con las flechas pasás de mes.'], ['Ver el calendario', '/agenda/calendario']],
   ['recordatorio-nuevo', 'general', 'Cómo agendo un recordatorio', 'recordatorio recordatorios agenda agendar reunion turno cita recordar olvidar evento nota apunte', [
     'Tocá Hablar y decí, por ejemplo: «Recordame mañana a las 9 llamar al banco».', 'O entrá a Agenda y tocá «Nuevo a mano».', 'Elegí fecha, hora (o dejala vacía para todo el día) y cuándo querés el aviso.', 'Si se repite, elegí «Todas las semanas» o «Todos los meses».'], ['Ir a la agenda', '/agenda']],
   ['recordatorio-avisos', 'general', 'Cómo me avisa la app de un recordatorio', 'aviso avisos avisar antes horas dia notificacion recordatorio llega suena', [
@@ -70,7 +72,7 @@ function buscar(q, mods) {
 }
 const PANTALLAS = { '/': ['voz-como', 'recordatorio-nuevo', 'cargar-gasto', 'instalar'], '/nuevo': ['cargar-gasto', 'categorias', 'voz-como'], '/gastos': ['cargar-gasto', 'editar-mov', 'ver-mes', 'voz-como'],
   '/gastos/pagos': ['compra-cuotas', 'gasto-fijo', 'pagos-mes'], '/gastos/prestamos': ['prestamo-nuevo', 'cuota-pagar'], '/gastos/graficos': ['graficos-gastos'],
-  '/agenda': ['recordatorio-nuevo', 'recordatorio-importante', 'recordatorio-avisos', 'recordatorio-hecho', 'notificaciones'], '/guia': ['voz-frases', 'voz-mal', 'voz-microfono'],
+  '/agenda': ['agenda-calendario', 'recordatorio-nuevo', 'recordatorio-importante', 'recordatorio-avisos', 'recordatorio-hecho', 'notificaciones'], '/guia': ['voz-frases', 'voz-mal', 'voz-microfono'],
   '/config': ['notificaciones', 'empujon', 'plan-suscribirme', 'password'], '/gastos/presupuestos': ['presupuesto'], '/suscripcion': ['plan-suscribirme', 'plan-cancelar'] };
 function sugeridas(path, mods) {
   const clave = Object.keys(PANTALLAS).filter((k) => path === k || (k !== '/' && path.startsWith(k + '/'))).sort((a, b) => b.length - a.length)[0] || '/';

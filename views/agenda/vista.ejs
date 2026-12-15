@@ -1,0 +1,4 @@
+<nav class="seg-ctl vista-ctl" aria-label="Cómo ver la agenda">
+  <a href="/agenda?vista=lista" class="<%= vista === 'lista' ? 'on' : '' %>" <%- vista === 'lista' ? 'aria-current="page"' : '' %>><%- icon('lista') %>Lista</a>
+  <a href="/agenda/calendario" class="<%= vista === 'cal' ? 'on' : '' %>" <%- vista === 'cal' ? 'aria-current="page"' : '' %>><%- icon('calendario') %>Calendario</a>
+</nav>

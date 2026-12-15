@@ -21,7 +21,7 @@
     if (hoja) hoja.cerrar();
     hoja = window.axSheet('', { onClose: () => { parar(); callar(); hoja = null; } });
     datos = null; // se recargan para tener la hora actual
-    cargarDatos().then(() => (opc.texto ? procesar(opc.texto) : asistente(opc.tipo)));
+    cargarDatos().then(() => (opc.texto ? procesar(opc.texto) : asistente(opc.tipo, opc.fecha)));
   }
   window.axVoz = abrir;
 
@@ -124,9 +124,10 @@
     ],
   };
   let pasos = [], paso = 0, dichos = [];
-  function asistente(tipoInicial) {
+  // fechaDia: el día que se tocó en el calendario; se usa si la persona no dice otro.
+  function asistente(tipoInicial, fechaDia) {
     R = null; dichos = [];
-    if (tipoInicial && PASOS[tipoInicial]) { R = nuevo(tipoInicial); return siguiente(); }
+    if (tipoInicial && PASOS[tipoInicial]) { R = nuevo(tipoInicial, fechaDia ? { fechaDia } : {}); return siguiente(); }
     preguntar({ k: 'tipo', q: '¿Qué querés anotar?', ej: 'Decí, por ejemplo: «un gasto» o «un recordatorio». También podés contármelo todo junto.',
       chips: CHIPS_TIPO.map((c) => c[1]), primero: true });
   }
@@ -207,6 +208,7 @@
     avanzar();
   }
   function avanzar() {
+    if (R.fechaDia && !R.fecha && R.titulo) R.fecha = R.fechaDia;
     const resto = pasos.slice(pasos.indexOf(pActual) + 1).filter((x) => !x.lleno(R));
     if (!resto.length) return terminar();
     preguntar(resto[0]);
@@ -418,7 +420,7 @@
     const p = e.target.closest('[data-voz-probar]');
     if (p) { e.preventDefault(); abrir({ texto: p.dataset.vozProbar }); return; }
     const b = e.target.closest('[data-voz]');
-    if (b) { e.preventDefault(); const panel = document.getElementById('ayuda-panel'); if (panel && !panel.hidden && b.closest('#ayuda-panel')) document.getElementById('ayuda-cerrar').click(); abrir({ tipo: b.dataset.vozTipo }); }
+    if (b) { e.preventDefault(); const panel = document.getElementById('ayuda-panel'); if (panel && !panel.hidden && b.closest('#ayuda-panel')) document.getElementById('ayuda-cerrar').click(); abrir({ tipo: b.dataset.vozTipo, fecha: b.dataset.vozFecha }); }
   });
   // Acceso directo "Hablar" desde el ícono de la app instalada
   if (/[?&]hablar=1/.test(location.search)) { history.replaceState(null, '', location.pathname); setTimeout(() => abrir(), 300); }

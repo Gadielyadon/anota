@@ -1,0 +1,7 @@
+    <div class="item con-acts <%= i.atrasado ? 'atrasado' : '' %> <%= i.importante ? 'urgente' : '' %>">
+      <span class="fecha-b"><b><% if (i.hora) { %><%= i.hora %><% } else { %><%- icon('sol') %><% } %></b><small><%= i.hora ? 'hs' : 'todo el día' %></small></span>
+      <a class="t" href="/agenda/<%= i.id %>/editar" style="color:inherit"><b><% if (i.importante) { %><span class="badge urg">URGENTE</span> <% } %><%= i.titulo %></b><small class="meta-l"><% if (i.atrasado) { %><span><%= fecha(i.fecha) %></span><% } %><% if (i.lugar) { %><span><%- icon('lugar') %><%= i.lugar %></span><% } %><% if (i.repetir !== 'no') { %><span><%- icon('repetir') %></span><% } %><span><%- icon('campana') %><%= avisosDe(i).map(etiquetaAviso).join(', ') %></span></small></a>
+      <span class="v"></span>
+      <span class="acts"><% if (!i.futura) { %><form method="post" action="/agenda/<%= i.id %>/hecho"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (locals.dia) { %><input type="hidden" name="dia" value="<%= dia %>"><% } %><button class="mini-btn ok"><%- icon('check') %>Hecho</button></form><% } %>
+        <form method="post" action="/agenda/<%= i.id %>/borrar" data-confirmar="¿Borrar este recordatorio?"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (locals.dia) { %><input type="hidden" name="dia" value="<%= dia %>"><% } %><button class="mini-btn del" aria-label="Borrar"><%- icon('basura') %></button></form></span>
+    </div>

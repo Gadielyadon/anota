@@ -74,3 +74,21 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
   if (document.body.classList.contains('con-menu') && (document.querySelector('[data-bienvenida]') || (!vista && location.pathname === '/'))) setTimeout(bienvenida, 400);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-bienvenida-ver]')) bienvenida(); });
 })();
+
+// Calendario de la agenda: tocar un día muestra sus cosas sin recargar.
+(() => {
+  const cal = document.querySelector('[data-cal]');
+  if (!cal) return;
+  cal.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-dia]');
+    if (!a) return;
+    const panel = document.querySelector(`[data-panel="${a.dataset.dia}"]`);
+    if (!panel) return;
+    e.preventDefault();
+    cal.querySelectorAll('.cal-d.sel').forEach((x) => x.classList.remove('sel'));
+    a.classList.add('sel');
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p !== panel; });
+    try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) { /* nada */ }
+    if (window.innerWidth < 700) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();

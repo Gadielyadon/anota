@@ -1,0 +1,46 @@
+<%- include('../partials/head', { titulo: 'Agenda' }) %>
+<% if (ok) { %><div data-toast="<%= ok === 'voz' ? '¡Listo! Recordatorio agendado.' : 'Recordatorio guardado.' %>" hidden></div><% } %>
+<%- include('vista', { vista: 'cal' }) %>
+<section class="card cal" data-cal>
+  <div class="cal-h">
+    <a class="icon-btn" href="/agenda/calendario?mes=<%= ant %>" aria-label="Mes anterior"><%- icon('izq') %></a>
+    <div class="cal-t"><h1><%= nombreMes %></h1><small><%= pendMes %> <%= pendMes === 1 ? 'recordatorio' : 'recordatorios' %> este mes</small></div>
+    <a class="icon-btn" href="/agenda/calendario?mes=<%= sig %>" aria-label="Mes siguiente"><%- icon('der') %></a>
+  </div>
+  <% if (!esHoy) { %><a class="cal-hoy" href="/agenda/calendario"><%- icon('calendario') %>Volver a hoy</a><% } %>
+  <div class="cal-sem" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+  <div class="cal-g">
+    <% celdas.forEach(c => { if (!c) { %><span class="cal-d vacio"></span><% } else { %>
+    <a class="cal-d <%= c.hoy ? 'hoy' : '' %> <%= c.pasado ? 'pasado' : '' %> <%= c.f === sel ? 'sel' : '' %> <%= c.l.length ? 'con' : '' %>" href="/agenda/calendario?mes=<%= mes %>&dia=<%= c.f %>" data-dia="<%= c.f %>"
+       aria-label="<%= largo(c.f) %><%= c.l.length ? ', ' + c.l.length + (c.l.length === 1 ? ' cosa' : ' cosas') : '' %>">
+      <b><%= c.d %></b>
+      <span class="pts"><% c.puntos.forEach(p => { %><i class="<%= p %>"></i><% }) %><% if (c.mas) { %><em>+<%= c.mas %></em><% } %></span>
+    </a>
+    <% } }) %>
+  </div>
+  <div class="cal-ref"><span><i class="p-rec"></i>Recordatorio</span><span><i class="p-urg"></i>Urgente</span><span><i class="p-pago"></i>Vencimiento</span><span><i class="p-gris"></i>Hecho</span></div>
+</section>
+
+<% celdas.filter(Boolean).forEach(c => { const dia = c.f; %>
+<section class="cal-p" data-panel="<%= c.f %>" <%= c.f === sel ? '' : 'hidden' %>>
+  <div class="cal-p-h"><h2 class="sec-t"><%= largo(c.f) %></h2></div>
+  <% if (c.l.length) { %>
+  <section class="card"><div class="list">
+    <% c.l.forEach(i => { if (i.clase === 'pago') { %>
+      <div class="item <%= i.atrasado ? 'atrasado' : '' %> <%= i.pagado ? 'hecho' : '' %>"><%- catIcon(/préstamo/i.test(i.tipo) ? 'Préstamos' : /cuota/i.test(i.tipo) ? 'Compras en cuotas' : 'Gastos fijos') %><span class="t"><b><%= i.titulo %></b><small><%= i.tipo %> · <%= i.pagado ? 'pagado' : 'vence este día' %></small></span><span class="v"><%= money(i.monto) %><small><a href="/gastos/pagos">Ver pagos</a></small></span></div>
+    <% } else if (i.clase === 'hecho') { %>
+      <div class="item con-acts hecho"><span class="av o"><%- icon('check') %></span><span class="t"><b><%= i.titulo %></b><small>Hecho<%= i.hora ? ' · ' + i.hora + ' hs' : '' %></small></span><span class="v"></span>
+        <span class="acts"><form method="post" action="/agenda/<%= i.id %>/hecho"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dia" value="<%= dia %>"><button class="mini-btn">Deshacer</button></form></span></div>
+    <% } else { %>
+      <%- include('item', { i, dia }) %>
+    <% } }) %>
+  </div></section>
+  <% } else { %>
+  <p class="cal-nada"><%= c.pasado ? 'No tuviste nada anotado este día.' : 'No tenés nada este día.' %></p>
+  <% } %>
+  <% if (!c.pasado) { %>
+  <div class="btn-row cal-acc"><a class="btn" href="/agenda/nuevo?fecha=<%= c.f %>"><%- icon('mas') %>Agregar este día</a><button type="button" class="btn sec" data-voz data-voz-tipo="recordatorio" data-voz-fecha="<%= c.f %>"><%- icon('mic') %>Hablar</button></div>
+  <% } %>
+</section>
+<% }) %>
+<%- include('../partials/foot') %>
