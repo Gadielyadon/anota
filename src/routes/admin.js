@@ -62,7 +62,7 @@ router.post('/usuarios/:id/prueba', (req, res, next) => {
   const u = usuario(req.params.id), dias = [7, 15, 30].includes(Number(req.body.dias)) ? Number(req.body.dias) : 7;
   if (!u) return next();
   const hasta = new Date(Math.max(Date.now(), Date.parse(u.prueba_hasta || 0) || 0) + dias * 86400000).toISOString();
-  db.prepare("UPDATE users SET prueba_hasta = ?, aviso_fin_prueba = NULL, plan_estado = CASE WHEN plan_estado IN ('authorized','pending') THEN plan_estado ELSE 'prueba' END WHERE id = ?").run(hasta, u.id);
+  db.prepare("UPDATE users SET prueba_hasta = ?, aviso_fin_prueba = NULL, aviso_prueba_3 = NULL, plan_estado = CASE WHEN plan_estado IN ('authorized','pending') THEN plan_estado ELSE 'prueba' END WHERE id = ?").run(hasta, u.id);
   anotar(u.id, `Prueba extendida ${dias} días`);
   res.redirect(`/admin/usuarios/${u.id}?ok=prueba`);
 });

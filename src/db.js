@@ -65,5 +65,12 @@ for (const c of ["plan_estado TEXT NOT NULL DEFAULT 'prueba'", 'prueba_hasta TEX
   try { db.exec('ALTER TABLE users ADD COLUMN ' + c); } catch (e) { /* ya existe */ }
 }
 // A quienes ya tenían cuenta antes de los planes se les dan los días de prueba desde hoy.
-db.prepare('UPDATE users SET prueba_hasta = ? WHERE prueba_hasta IS NULL').run(new Date(Date.now() + (Number(process.env.DIAS_PRUEBA) || 7) * 86400000).toISOString());
+const DIAS = Number(process.env.DIAS_PRUEBA) || 30;
+db.prepare('UPDATE users SET prueba_hasta = ? WHERE prueba_hasta IS NULL').run(new Date(Date.now() + DIAS * 86400000).toISOString());
+// Si se alarga la prueba (por ejemplo de 7 a 30 días), quienes todavía no se suscribieron reciben los días nuevos contados desde que se registraron.
+try { db.exec('ALTER TABLE users ADD COLUMN aviso_prueba_3 TEXT'); } catch (e) { /* ya existe */ }
+for (const u of db.prepare("SELECT id, created_at, prueba_hasta FROM users WHERE plan_estado IN ('prueba','pending') AND created_at IS NOT NULL").all()) {
+  const nueva = new Date(Date.parse(String(u.created_at).replace(' ', 'T') + 'Z') + DIAS * 86400000).toISOString();
+  if (nueva > (u.prueba_hasta || '')) db.prepare('UPDATE users SET prueba_hasta = ?, aviso_fin_prueba = NULL, aviso_prueba_3 = NULL WHERE id = ?').run(nueva, u.id);
+}
 module.exports = db;

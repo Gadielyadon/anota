@@ -108,8 +108,14 @@ async function enviarEmpujon(ms = Date.now()) {
   }
   return lista.length;
 }
-// Un día antes de que termine la prueba gratis.
+// Avisos de fin de prueba: 3 días antes y 1 día antes.
 async function avisarFinPrueba(ms = Date.now()) {
+  const d3 = new Date(ms + 36 * 3600000).toISOString(), h3 = new Date(ms + 84 * 3600000).toISOString();
+  for (const { id } of db.prepare("SELECT id FROM users WHERE suspendido = 0 AND plan_estado IN ('prueba','pending') AND prueba_hasta > ? AND prueba_hasta <= ? AND aviso_prueba_3 IS NULL").all(d3, h3)) {
+    db.prepare('UPDATE users SET aviso_prueba_3 = ? WHERE id = ?').run(new Date(ms).toISOString(), id);
+    for (const s of db.prepare('SELECT * FROM push_subscriptions WHERE user_id = ?').all(id))
+      await enviar(s, { titulo: 'Te quedan 3 días de prueba gratis', cuerpo: 'Si Anotá te está sirviendo, suscribite desde Más › Tu plan. Tus datos quedan guardados.', url: '/suscripcion', tag: 'prueba' });
+  }
   const desde = new Date(ms).toISOString(), hasta = new Date(ms + 36 * 3600000).toISOString();
   const lista = db.prepare("SELECT id FROM users WHERE suspendido = 0 AND plan_estado IN ('prueba','pending') AND prueba_hasta > ? AND prueba_hasta <= ? AND aviso_fin_prueba IS NULL").all(desde, hasta);
   for (const { id } of lista) {

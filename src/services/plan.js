@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const db = require('../db');
 
 const PRECIO = Number(process.env.PRECIO_MENSUAL) || 5999;
-const DIAS_PRUEBA = Number(process.env.DIAS_PRUEBA) || 7;
+const DIAS_PRUEBA = Number(process.env.DIAS_PRUEBA) || 30;
 const GRACIA_DIAS = 3; // días extra después de la fecha de cobro, por si el cobro se demora o se reintenta
 const TOKEN = process.env.MP_ACCESS_TOKEN || '';
 const activo = !!TOKEN; // sin token de Mercado Pago, los planes quedan apagados y nadie se bloquea

@@ -31,7 +31,7 @@ Antes se llamaba *Axsoft Cuentas*.
 - **Página de presentación** en la dirección principal para quien no inició sesión: funciones, precio y preguntas frecuentes.
 - **Presupuestos** por categoría (Gastos > Presupuestos, o por voz: «Quiero gastar como máximo 100 mil en delivery»). Avisa al 80% y al 100%.
 - **Recordatorio diario**: si ese día no se cargó nada, a la hora elegida (21 hs por defecto) llega «¿Gastaste algo hoy?». Se configura en Más > Avisos.
-- **Prueba gratis de 7 días y suscripción mensual con Mercado Pago.**
+- **Prueba gratis de 30 días y suscripción mensual con Mercado Pago.**
 
 ## Cómo activar los cobros con Mercado Pago
 1. Entrá a https://www.mercadopago.com.ar/developers, creá una aplicación (tipo *Suscripciones*) y copiá el **Access Token de producción**.
@@ -40,7 +40,7 @@ Antes se llamaba *Axsoft Cuentas*.
 4. Probá primero con las **credenciales de prueba** y usuarios de prueba de Mercado Pago antes de pasar a producción.
 
 Cómo funciona:
-- Al registrarse, cada persona tiene 7 días gratis sin tarjeta. Las cuentas que ya existían reciben 7 días desde que se instala esta versión.
+- Al registrarse, cada persona tiene 30 días gratis sin tarjeta (`DIAS_PRUEBA`). Si se alarga la prueba, quienes todavía no se suscribieron reciben los días nuevos contados desde su registro.
 - En *Más > Tu plan* se suscribe: la app crea la suscripción y la lleva a Mercado Pago. Ahí paga y queda el débito automático mensual. Si se suscribe durante la prueba, el primer cobro es cuando termina la prueba.
 - Mercado Pago avisa a la app (webhook) cuando el pago se aprueba, se pausa o se cancela. Además, la app revisa todas las suscripciones una vez por día.
 - Si la prueba termina sin suscripción, la app solo deja entrar a *Tu plan*, Ajustes y la ayuda. Los datos no se borran.
